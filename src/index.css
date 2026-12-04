@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: #e2e8f0;
+  -webkit-font-smoothing: antialiased;
+  background-color: #040914;
+  margin: 0;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.betlink-canvas {
+  background-color: #040914;
+  background-image:
+    radial-gradient(70% 45% at 62% -5%, #1d6bff47 0%, #0ea5e914 45%, #0000 72%),
+    radial-gradient(50% 40% at 10% 95%, #1e40af29 0%, #0000 65%);
+}
+
+.betlink-card {
+  background: linear-gradient(165deg, #0f1c38e0 0%, #081024f0 100%);
+  border: 1px solid #3b82f638;
+  box-shadow: 0 12px 32px -12px #020617bf;
+}
+
+.betlink-card-subtle {
+  background: #0a142cc2;
+  border: 1px solid #94a3b824;
+}
+
+.betlink-gold-btn {
+  color: #1a1002;
+  background: linear-gradient(180deg, #fff5b8 0%, #f6ca45 28%, #d49212 76%, #9e6306 100%);
+  border: 1px solid #ffe58f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -2px 3px rgba(107, 61, 4, 0.55),
+    0 6px 20px -4px rgba(234, 179, 8, 0.52);
+  text-shadow: 0 1px 0 rgba(255, 248, 210, 0.65);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.betlink-gold-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(107, 61, 4, 0.6),
+    0 8px 26px -3px rgba(250, 204, 21, 0.65);
+}
+
+.betlink-gold-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.text-gold-3d {
+  background: linear-gradient(180deg, #fff8cc 0%, #fbd660 36%, #d99714 72%, #fbe082 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 10px rgba(234, 179, 8, 0.25));
+}
+
+.betlink-gold-frame {
+  background: linear-gradient(
+    145deg,
+    #fff4b8 0%,
+    #f6ca45 22%,
+    #b87809 48%,
+    #ffe68a 74%,
+    #9f6406 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(84, 48, 3, 0.85),
+    0 14px 34px -10px rgba(234, 179, 8, 0.45),
+    0 6px 18px -6px rgba(2, 6, 23, 0.9);
+}
+
+.betlink-gold-ring {
+  border: 1.5px solid rgba(246, 202, 69, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 184, 0.22),
+    0 0 22px -10px rgba(234, 179, 8, 0.42);
+}
+
+.betlink-gold-dot {
+  background: radial-gradient(circle at 35% 30%, #fff7cc 0%, #f6ca45 48%, #b67608 100%);
+  box-shadow:
+    0 0 10px rgba(250, 204, 21, 0.85),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+.betlink-blue-btn {
+  color: #fff;
+  background: linear-gradient(#2563eb 0%, #1d4ed8 100%);
+  border: 1px solid #60a5fa59;
+}
+
+.betlink-blue-btn:hover:not(:disabled) {
+  background: linear-gradient(#3b82f6 0%, #2563eb 100%);
+}
+
+.betlink-404-shell {
+  background-color: #04102a;
+  background-image: radial-gradient(62% 52% at 50% 42%, #2574ff38 0%, #0c2c6e24 40%, #0516364d 65%, #0000 85%);
+}
+
+.betlink-404-code {
+  color: #fff;
+  text-shadow: 0 0 28px #60a5fa59, 0 0 90px #2563eb66;
+}
+
+.betlink-404-sub {
+  color: #a6b7ce;
+}
+
+.betlink-404-back {
+  color: #fff;
+  background: #0516368c;
+  border: 2px solid #2f6bff;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 0 18px -8px #2f6bffd9;
+}
+
+.betlink-404-back:hover {
+  background: #1d4ed847;
+  border-color: #5b8cff;
+  box-shadow: 0 0 24px -6px #2f6bffe6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    color: #000 !important;
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #betlink-printable-receipt,
+  #betlink-printable-receipt * {
+    visibility: visible;
+  }
+  #betlink-printable-receipt {
+    width: 80mm;
+    margin: 0;
+    padding: 8mm;
+    position: fixed;
+    top: 0;
+    left: 0;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

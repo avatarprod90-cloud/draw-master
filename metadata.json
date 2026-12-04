@@ -1,0 +1,6 @@
+{
+  "name": "Betlink Draw Management",
+  "description": "Promotional draw campaign administration, four-month cycle scheduling, entrant imports, and auditable winner selection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
