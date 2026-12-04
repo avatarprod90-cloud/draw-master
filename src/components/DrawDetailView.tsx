@@ -4,6 +4,7 @@ import {
   Archive,
   ArrowLeft,
   Award,
+  Banknote,
   Bell,
   Calendar,
   CalendarCheck,
@@ -16,7 +17,6 @@ import {
   Download,
   ImageUp,
   Info,
-  KeyRound,
   PenLine,
   Plus,
   Printer,
@@ -119,7 +119,7 @@ interface VoucherGateProps {
 }
 
 function VoucherGate({ draw, userRole, onBack, onVerified }: VoucherGateProps) {
-  const [methodTab, setMethodTab] = useState<'code' | 'scan'>('code');
+  const [scanOpen, setScanOpen] = useState(false);
   const [code, setCode] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -294,7 +294,7 @@ function VoucherGate({ draw, userRole, onBack, onVerified }: VoucherGateProps) {
 
   async function handleSubmitCode(e: FormEvent) {
     e.preventDefault();
-    await verifyCode(code, methodTab === 'scan' ? 'scan' : 'manual');
+    await verifyCode(code, 'scan');
   }
 
   async function handleQuickIssue(autoGenerate: boolean) {
@@ -328,269 +328,265 @@ function VoucherGate({ draw, userRole, onBack, onVerified }: VoucherGateProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="voucher-gate-title"
-      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#030917]/60 backdrop-blur-sm"
+      aria-labelledby="draw-entry-gate-title"
+      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#030917]/80 backdrop-blur-sm overflow-y-auto"
     >
       <canvas ref={canvasRef} className="hidden" />
-      <div className="w-full max-w-md betlink-card rounded-2xl p-6 shadow-2xl border border-sky-400/40 space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              stopCamera();
-              onBack();
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
-            <span>Back</span>
-          </button>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-400/30 text-[11px] font-mono-tabular font-semibold text-sky-300">
-            <Ticket className="w-3.5 h-3.5 text-amber-400" />
-            Panta #{draw.pantaNumber} · {draw.campaignCode}
-          </span>
-        </div>
 
-        <div className="text-center space-y-1">
-          <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center mx-auto mb-2">
-            <ShieldCheck className="w-6 h-6 text-sky-400" />
-          </div>
-          <h2 id="voucher-gate-title" className="font-display text-xl font-bold text-white">
-            {draw.title}
-          </h2>
-          <p className="text-xs text-slate-300">
-            Enter a voucher code/number or scan your voucher to access this draw.
+      {!scanOpen ? (
+        <div className="max-w-xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col items-center text-center">
+          <BrandLogo size="lg" subtitle="PROMOTIONAL DRAW PLATFORM" />
+
+          <p id="draw-entry-gate-title" className="mt-4 text-sm text-slate-400">
+            Choose Scan or Cash below for <span className="text-slate-200 font-semibold">{draw.title}</span>
           </p>
-        </div>
 
-        <div
-          role="tablist"
-          aria-label="Voucher verification method"
-          className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/85 border border-slate-800"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={methodTab === 'code'}
-            onClick={() => {
-              stopCamera();
-              setError(null);
-              setMethodTab('code');
-            }}
-            className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-              methodTab === 'code'
-                ? 'bg-sky-600 text-white shadow'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>Voucher Code</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={methodTab === 'scan'}
-            onClick={() => {
-              setError(null);
-              setMethodTab('scan');
-            }}
-            className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-              methodTab === 'scan'
-                ? 'bg-amber-400 text-slate-950 font-bold shadow'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <QrCode className="w-3.5 h-3.5" />
-            <span>Scan Voucher</span>
-          </button>
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="rounded-xl bg-red-950/85 border border-red-500/45 px-3.5 py-2.5 text-xs text-red-200"
-          >
-            {error}
-          </div>
-        )}
-
-        {issueSuccess && (
-          <div className="rounded-xl bg-emerald-950/80 border border-emerald-500/40 px-3.5 py-2.5 text-xs text-emerald-200 flex items-center gap-2">
-            <CircleCheck className="w-4 h-4 shrink-0" />
-            <span>{issueSuccess}</span>
-          </div>
-        )}
-
-        {methodTab === 'code' && (
-          <form onSubmit={handleSubmitCode} className="space-y-4">
-            <div>
-              <label
-                htmlFor="voucher-code-input"
-                className="block text-xs font-medium text-slate-300 mb-1.5"
-              >
-                Voucher Code / Number
-              </label>
-              <input
-                id="voucher-code-input"
-                type="text"
-                autoFocus
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Enter voucher number (e.g. VCH-1001)"
-                className="w-full rounded-xl bg-slate-950/90 border border-sky-500/35 px-4 py-3 text-sm font-mono-tabular font-semibold tracking-wider text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
-              />
-            </div>
+          <div className="mt-7 grid grid-cols-2 gap-5 sm:gap-7">
             <button
-              type="submit"
-              disabled={verifying}
-              className="w-full betlink-blue-btn py-3 rounded-xl text-sm font-bold cursor-pointer disabled:opacity-60"
+              type="button"
+              onClick={() => {
+                setError(null);
+                setScanWarning(null);
+                setScanInfo(null);
+                setScanOpen(true);
+              }}
+              className="group flex flex-col items-center gap-3 cursor-pointer focus:outline-none"
             >
-              {verifying ? 'Verifying Voucher...' : 'Verify & Open Draw'}
-            </button>
-          </form>
-        )}
-
-        {methodTab === 'scan' && (
-          <div className="space-y-3.5">
-            <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-sky-500/30 aspect-video flex flex-col items-center justify-center p-4 text-center">
-              {cameraActive ? (
-                <>
-                  <video
-                    ref={videoRef}
-                    playsInline
-                    muted
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  <div className="relative z-10 w-44 h-28 border-2 border-amber-400/85 rounded-lg shadow-[0_0_0_9999px_rgba(3,9,23,0.45)] flex items-center justify-center">
-                    <div className="w-full h-0.5 bg-sky-400/90 animate-pulse" />
+              <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
+                <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
+                  <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
+                    <ReceiptText className="w-11 h-11 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
                   </div>
-                </>
-              ) : (
-                <div className="space-y-2">
-                  <QrCode className="w-10 h-10 text-sky-400 mx-auto" />
-                  <p className="text-xs text-slate-300">
-                    Start camera to scan a QR/barcode voucher, or upload a voucher image.
-                  </p>
                 </div>
-              )}
-            </div>
-
-            {scanWarning && (
-              <p className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2">
-                {scanWarning}
-              </p>
-            )}
-
-            {scanInfo && (
-              <p className="text-[11px] text-sky-300 font-mono-tabular text-center">{scanInfo}</p>
-            )}
-
-            <div className="grid grid-cols-2 gap-2.5">
-              {cameraActive ? (
-                <button
-                  type="button"
-                  onClick={stopCamera}
-                  className="py-2.5 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <CameraOff className="w-4 h-4" />
-                  <span>Stop Camera</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleStartCamera}
-                  className="betlink-blue-btn py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Camera className="w-4 h-4" />
-                  <span>Start Camera</span>
-                </button>
-              )}
-
-              <label className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                <ImageUp className="w-4 h-4 text-amber-400" />
-                <span>Scan Image</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handleImageScan}
-                  className="hidden"
-                />
-              </label>
-            </div>
-
-            <form onSubmit={handleSubmitCode} className="pt-1 flex gap-2">
-              <input
-                type="text"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Barcode scanner input / code"
-                className="flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs font-mono-tabular text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
-              />
-              <button
-                type="submit"
-                disabled={verifying || !code.trim()}
-                className="betlink-gold-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
-              >
-                Verify
-              </button>
-            </form>
-          </div>
-        )}
-
-        {canManageVouchers && (
-          <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span>
-                {voucherSummary
-                  ? `${voucherSummary.active} active · ${voucherSummary.redeemed} redeemed vouchers`
-                  : 'Checking draw vouchers...'}
+              </div>
+              <span className="font-display text-sm sm:text-base font-extrabold tracking-wide text-gold-3d group-hover:brightness-110 transition-all">
+                Scan
               </span>
-              {!['completed', 'archived'].includes(draw.status) && (
-                <button
-                  type="button"
-                  onClick={() => setShowIssueForm((prev) => !prev)}
-                  className="text-sky-300 hover:text-sky-200 font-semibold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>{showIssueForm ? 'Hide Issue Form' : 'Issue New Voucher'}</span>
-                </button>
-              )}
-            </div>
+            </button>
 
-            {showIssueForm && !['completed', 'archived'].includes(draw.status) && (
-              <div className="rounded-xl bg-slate-950/85 border border-sky-500/25 p-3 space-y-2">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={issueCode}
-                    onChange={(e) => setIssueCode(e.target.value.toUpperCase())}
-                    placeholder="Custom code (e.g. VCH-001)"
-                    className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-mono-tabular text-white"
-                  />
-                  <button
-                    type="button"
-                    disabled={issuing || !issueCode.trim()}
-                    onClick={() => handleQuickIssue(false)}
-                    className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
-                  >
-                    Issue
-                  </button>
+            <button
+              type="button"
+              onClick={() => {
+                stopCamera();
+                onVerified({
+                  code: 'CASH',
+                  status: 'verified',
+                  method: 'cash',
+                  verifiedAt: new Date().toISOString(),
+                });
+              }}
+              className="group flex flex-col items-center gap-3 cursor-pointer focus:outline-none"
+            >
+              <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
+                <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
+                  <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
+                    <Banknote className="w-11 h-11 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={issuing}
-                  onClick={() => handleQuickIssue(true)}
-                  className="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-amber-300 cursor-pointer disabled:opacity-50"
-                >
-                  {issuing ? 'Generating...' : 'Auto-Generate CSPRNG Voucher Code'}
-                </button>
+              </div>
+              <span className="font-display text-sm sm:text-base font-extrabold tracking-wide text-gold-3d group-hover:brightness-110 transition-all">
+                Cash
+              </span>
+            </button>
+          </div>
+
+          <div className="w-full max-w-md border-t border-slate-800/90 mt-8 pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+            <button
+              type="button"
+              onClick={() => {
+                stopCamera();
+                onBack();
+              }}
+              className="inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
+              <span>Back to Draws</span>
+            </button>
+            <span className="font-mono-tabular text-sky-300">
+              Panta #{draw.pantaNumber} · {draw.campaignCode}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="w-full max-w-md betlink-card rounded-2xl p-6 shadow-2xl border border-sky-400/40 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                stopCamera();
+                setScanOpen(false);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
+              <span>Back</span>
+            </button>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-400/30 text-[11px] font-mono-tabular font-semibold text-sky-300">
+              <Ticket className="w-3.5 h-3.5 text-amber-400" />
+              Panta #{draw.pantaNumber} · {draw.campaignCode}
+            </span>
+          </div>
+
+          <div className="text-center space-y-1">
+            <h2 className="font-display text-lg font-bold text-white">{draw.title}</h2>
+            <p className="text-xs text-slate-300">
+              Scan a QR/barcode voucher or enter your voucher code below.
+            </p>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl bg-red-950/85 border border-red-500/45 px-3.5 py-2.5 text-xs text-red-200"
+            >
+              {error}
+            </div>
+          )}
+
+          {issueSuccess && (
+            <div className="rounded-xl bg-emerald-950/80 border border-emerald-500/40 px-3.5 py-2.5 text-xs text-emerald-200 flex items-center gap-2">
+              <CircleCheck className="w-4 h-4 shrink-0" />
+              <span>{issueSuccess}</span>
+            </div>
+          )}
+
+          <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-sky-500/30 aspect-video flex flex-col items-center justify-center p-4 text-center">
+            {cameraActive ? (
+              <>
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="relative z-10 w-44 h-28 border-2 border-amber-400/85 rounded-lg shadow-[0_0_0_9999px_rgba(3,9,23,0.45)] flex items-center justify-center">
+                  <div className="w-full h-0.5 bg-sky-400/90 animate-pulse" />
+                </div>
+              </>
+            ) : (
+              <div className="space-y-2">
+                <QrCode className="w-10 h-10 text-sky-400 mx-auto" />
+                <p className="text-xs text-slate-300">
+                  Start camera to scan a QR/barcode voucher, or upload a voucher image.
+                </p>
               </div>
             )}
           </div>
-        )}
-      </div>
+
+          {scanWarning && (
+            <p className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2">
+              {scanWarning}
+            </p>
+          )}
+
+          {scanInfo && (
+            <p className="text-[11px] text-sky-300 font-mono-tabular text-center">{scanInfo}</p>
+          )}
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {cameraActive ? (
+              <button
+                type="button"
+                onClick={stopCamera}
+                className="py-2.5 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <CameraOff className="w-4 h-4" />
+                <span>Stop Camera</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleStartCamera}
+                className="betlink-blue-btn py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Camera className="w-4 h-4" />
+                <span>Start Camera</span>
+              </button>
+            )}
+
+            <label className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <ImageUp className="w-4 h-4 text-amber-400" />
+              <span>Scan Image</span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleImageScan}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          <form onSubmit={handleSubmitCode} className="pt-1 flex gap-2">
+            <input
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="Voucher code (e.g. VCH-1001)"
+              className="flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs font-mono-tabular text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+            />
+            <button
+              type="submit"
+              disabled={verifying || !code.trim()}
+              className="betlink-gold-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              Verify
+            </button>
+          </form>
+
+          {canManageVouchers && (
+            <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span>
+                  {voucherSummary
+                    ? `${voucherSummary.active} active · ${voucherSummary.redeemed} redeemed vouchers`
+                    : 'Checking draw vouchers...'}
+                </span>
+                {!['completed', 'archived'].includes(draw.status) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowIssueForm((prev) => !prev)}
+                    className="text-sky-300 hover:text-sky-200 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{showIssueForm ? 'Hide Issue Form' : 'Issue New Voucher'}</span>
+                  </button>
+                )}
+              </div>
+
+              {showIssueForm && !['completed', 'archived'].includes(draw.status) && (
+                <div className="rounded-xl bg-slate-950/85 border border-sky-500/25 p-3 space-y-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={issueCode}
+                      onChange={(e) => setIssueCode(e.target.value.toUpperCase())}
+                      placeholder="Custom code (e.g. VCH-001)"
+                      className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-mono-tabular text-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={issuing || !issueCode.trim()}
+                      onClick={() => handleQuickIssue(false)}
+                      className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+                    >
+                      Issue
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={issuing}
+                    onClick={() => handleQuickIssue(true)}
+                    className="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-amber-300 cursor-pointer disabled:opacity-50"
+                  >
+                    {issuing ? 'Generating...' : 'Auto-Generate CSPRNG Voucher Code'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -1035,7 +1031,7 @@ export function DrawDetailView({
           verifiedVoucher ? '' : 'blur-md brightness-75 pointer-events-none select-none'
         }`}
       >
-        <header className="border-b border-sky-500/20 bg-[#050C1D]/85 backdrop-blur-xs">
+        <header className="sticky top-0 z-30 border-b border-sky-500/20 bg-[#050C1D]/90 backdrop-blur-md">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <button
@@ -1067,7 +1063,7 @@ export function DrawDetailView({
               {verifiedVoucher && (
                 <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-mono-tabular font-semibold text-emerald-300">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Voucher #{verifiedVoucher.code}
+                  {verifiedVoucher.method === 'cash' ? 'Cash Access' : `Voucher #${verifiedVoucher.code}`}
                 </span>
               )}
               <button

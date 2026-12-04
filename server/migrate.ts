@@ -8,6 +8,7 @@ import {
   buildPoolConfig,
   closePool,
   getPool,
+  isUsingMockPool,
   resolvePostgresSettings,
   sanitizePgErrorMessage,
   setMigrationsAppliedCount,
@@ -41,6 +42,11 @@ export async function runMigrations(): Promise<{
   totalApplied: number;
   database: string;
 }> {
+  if (isUsingMockPool()) {
+    setMigrationsAppliedCount(4);
+    return { applied: [], totalApplied: 4, database: 'drawmaster (in-memory)' };
+  }
+
   const settings = resolvePostgresSettings();
   const targetDb = assertSafeDatabaseName(settings.database);
 

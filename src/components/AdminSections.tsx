@@ -11,7 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleCheck,
-  CirclePlus,
   CircleX,
   Clock,
   DatabaseBackup,
@@ -71,6 +70,7 @@ import {
   formatDateTime,
   formatDrawDateDisplay,
   getCountdown,
+  getDashboardBillboardUrl,
   getNextDrawIso,
   isAdminRole,
 } from '../lib/api.ts';
@@ -80,7 +80,6 @@ import { SmartPoster } from './SmartPoster.tsx';
 interface SidebarProps {
   activeSection: AdminSectionId;
   onNavigate: (id: AdminSectionId) => void;
-  onCreateDraw: () => void;
   onLogout: () => void;
   userRole: UserRole;
   dueCyclesCount: number;
@@ -92,7 +91,6 @@ interface SidebarProps {
 export function Sidebar({
   activeSection,
   onNavigate,
-  onCreateDraw,
   onLogout,
   userRole,
   dueCyclesCount,
@@ -100,7 +98,6 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
-  const canCreate = canEditRole(userRole);
 
   const navItems: Array<{
     id: AdminSectionId;
@@ -145,19 +142,6 @@ export function Sidebar({
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Main navigation">
-        {canCreate && (
-          <button
-            type="button"
-            onClick={() => {
-              onCreateDraw();
-              onCloseMobile();
-            }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 mb-2 rounded-lg text-sm font-bold text-amber-200 bg-amber-500/10 betlink-gold-ring hover:bg-amber-500/20 transition-colors cursor-pointer"
-          >
-            <CirclePlus className="w-4 h-4 shrink-0 text-[#f6ca45]" />
-            <span className="whitespace-nowrap">Create New Draw</span>
-          </button>
-        )}
 
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -211,7 +195,8 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="hidden lg:block w-64 shrink-0 min-h-screen">{sidebarContent}</aside>
+      <aside className="hidden lg:block fixed inset-y-0 left-0 z-30 w-64">{sidebarContent}</aside>
+      <div className="hidden lg:block w-64 shrink-0" aria-hidden="true" />
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
@@ -281,9 +266,9 @@ export function DashboardView({
     archivedDraws: 0,
   };
 
-  const slideshowDraws = [...(draws.length > 0 ? draws : summary?.recentDraws ?? [])].sort(
-    (a, b) => SLIDE_STATUS_PRIORITY[a.status] - SLIDE_STATUS_PRIORITY[b.status]
-  );
+  const slideshowDraws = [...(draws.length > 0 ? draws : summary?.recentDraws ?? [])]
+    .filter((d) => Boolean(getDashboardBillboardUrl(d)))
+    .sort((a, b) => SLIDE_STATUS_PRIORITY[a.status] - SLIDE_STATUS_PRIORITY[b.status]);
 
   useEffect(() => {
     if (!isPlaying || slideshowDraws.length <= 1) return;
@@ -304,6 +289,7 @@ export function DashboardView({
 
   const safeSlideIndex = slideshowDraws.length > 0 ? slideIndex % slideshowDraws.length : 0;
   const activeSlide = slideshowDraws[safeSlideIndex] ?? null;
+  const activeBillboardUrl = activeSlide ? getDashboardBillboardUrl(activeSlide) : null;
   const nextDraw = summary?.nextDraw ?? null;
   const countdownTarget =
     activeSlide && (activeSlide.status === 'active' || activeSlide.status === 'upcoming')
@@ -383,10 +369,10 @@ export function DashboardView({
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden relative min-h-[290px] flex flex-col justify-between p-6">
-          {activeSlide?.posterUrl ? (
+          {activeSlide && activeBillboardUrl ? (
             <SmartPoster
               key={activeSlide.id}
-              src={activeSlide.posterUrl}
+              src={activeBillboardUrl}
               alt={activeSlide.title}
               variant="showcase"
             />
@@ -479,7 +465,7 @@ export function DashboardView({
                   </span>
                 </div>
 
-                <div className={activeSlide.posterUrl ? 'sm:max-w-[54%]' : ''}>
+                <div className={activeBillboardUrl ? 'sm:max-w-[54%]' : ''}>
                   <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                     {activeSlide.title}
                   </h2>
@@ -488,7 +474,7 @@ export function DashboardView({
                   </p>
                 </div>
 
-                <div className={`flex flex-wrap items-center gap-2.5 pt-1 ${activeSlide.posterUrl ? 'sm:max-w-[56%]' : ''}`}>
+                <div className={`flex flex-wrap items-center gap-2.5 pt-1 ${activeBillboardUrl ? 'sm:max-w-[56%]' : ''}`}>
                   {slideTopPrize && (
                     <div className="rounded-lg betlink-gold-frame px-3 py-1.5 font-display text-xs sm:text-sm font-extrabold text-[#1a1002]">
                       Prize: {slideTopPrize.valueDisplay}
@@ -1032,10 +1018,10 @@ export function DashboardView({
 
           <div className="max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
             <div className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden relative min-h-[380px] p-7 flex flex-col justify-between">
-              {activeSlide?.posterUrl ? (
+              {activeSlide && activeBillboardUrl ? (
                 <SmartPoster
                   key={`fs-${activeSlide.id}`}
-                  src={activeSlide.posterUrl}
+                  src={activeBillboardUrl}
                   alt={activeSlide.title}
                   variant="showcase"
                 />
@@ -1062,7 +1048,7 @@ export function DashboardView({
                 </div>
 
                 {activeSlide ? (
-                  <div className={`space-y-4 ${activeSlide.posterUrl ? 'sm:max-w-[54%]' : ''}`}>
+                  <div className={`space-y-4 ${activeBillboardUrl ? 'sm:max-w-[54%]' : ''}`}>
                     <div className="flex items-center gap-2.5 flex-wrap">
                       {slideBadge && (
                         <span
@@ -1384,7 +1370,7 @@ export function DrawsListView({
                     badgeText={draw.campaignCode}
                     variant="card"
                   />
-                  <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#081024]/70 via-transparent to-black/30 pointer-events-none" />
+                  <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#081024]/35 via-transparent to-black/15 pointer-events-none" />
                   <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-2">
                     <span
                       className={`px-2.5 py-0.5 rounded text-[11px] font-semibold ${badge.className}`}

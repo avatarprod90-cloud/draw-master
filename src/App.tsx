@@ -12,9 +12,10 @@ import type {
   CycleNotification,
   DashboardSummary,
   Draw,
+  PublicEntryVerifyResult,
 } from './types.ts';
 import { ApiError, ROLE_LABELS, api, canEditRole, isAdminRole, setAuthToken } from './lib/api.ts';
-import { AuthScreen } from './components/AuthScreen.tsx';
+import { AuthScreen, type AdminPortalTab } from './components/AuthScreen.tsx';
 import { CustomerPortal } from './components/CustomerPortal.tsx';
 import { DrawDetailView } from './components/DrawDetailView.tsx';
 import { CreateEditDrawModal, NextCyclePreviewModal } from './components/DrawModals.tsx';
@@ -78,6 +79,11 @@ const SECTION_HEADERS: Record<AdminSectionId, { title: string; subtitle: string 
 export default function App() {
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [verifiedEntryContext, setVerifiedEntryContext] = useState<PublicEntryVerifyResult | null>(
+    null
+  );
+  const [adminSlideOpen, setAdminSlideOpen] = useState(false);
+  const [adminPortalTab, setAdminPortalTab] = useState<AdminPortalTab>('admin');
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -173,6 +179,7 @@ export default function App() {
     }
     setAuthToken(null);
     setCurrentUser(null);
+    setVerifiedEntryContext(null);
     setDashboardSummary(null);
     setDraws([]);
     setNotifications([]);
@@ -244,22 +251,39 @@ export default function App() {
     );
   }
 
-  if (!currentUser) {
+  if (!currentUser || currentUser.role === 'customer') {
     return (
-      <AuthScreen
-        authStatus={authStatus}
-        onAuthenticated={(user) => {
-          setCurrentUser(user);
-          setActiveSection('dashboard');
-          setErrorBanner(null);
-        }}
-        onRefreshStatus={refreshAuthStatus}
-      />
+      <>
+        <CustomerPortal
+          currentUser={currentUser}
+          verifiedEntry={verifiedEntryContext}
+          onAuthenticated={(user, verifiedEntry) => {
+            setVerifiedEntryContext(verifiedEntry ?? null);
+            setCurrentUser(user);
+            setErrorBanner(null);
+          }}
+          onOpenAdminLogin={(portal) => {
+            setAdminPortalTab(portal);
+            setAdminSlideOpen(true);
+          }}
+        />
+        <AuthScreen
+          open={adminSlideOpen}
+          portalTab={adminPortalTab}
+          onPortalTabChange={setAdminPortalTab}
+          onClose={() => setAdminSlideOpen(false)}
+          authStatus={authStatus}
+          onAuthenticated={(user) => {
+            setAdminSlideOpen(false);
+            setVerifiedEntryContext(null);
+            setCurrentUser(user);
+            setActiveSection('dashboard');
+            setErrorBanner(null);
+          }}
+          onRefreshStatus={refreshAuthStatus}
+        />
+      </>
     );
-  }
-
-  if (currentUser.role === 'customer') {
-    return <CustomerPortal currentUser={currentUser} onLogout={handleLogout} />;
   }
 
   const canCreate = canEditRole(currentUser.role);
@@ -338,10 +362,6 @@ export default function App() {
           setErrorBanner(null);
           setSuccessBanner(null);
         }}
-        onCreateDraw={() => {
-          setEditingDraw(null);
-          setDrawModalOpen(true);
-        }}
         onLogout={handleLogout}
         userRole={currentUser.role}
         dueCyclesCount={dueCyclesCount}
@@ -351,7 +371,7 @@ export default function App() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="px-4 sm:px-6 lg:px-8 py-4 border-b border-sky-500/15 bg-[#050C1D]/70 backdrop-blur-xs flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 px-4 sm:px-6 lg:px-8 py-4 border-b border-sky-500/15 bg-[#050C1D]/90 backdrop-blur-md flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

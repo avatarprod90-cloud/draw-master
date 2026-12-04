@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Century Gothic", CenturyGothic, AppleGothic, "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Century Gothic", CenturyGothic, AppleGothic, "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto", "Century Gothic", CenturyGothic, AppleGothic, ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {

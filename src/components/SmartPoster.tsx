@@ -90,10 +90,10 @@ export function SmartPoster({
     );
   }
 
-  const fitMode = measured?.fitMode ?? 'wide-banner';
+  const fitMode = measured?.fitMode ?? 'landscape-fit';
 
   if (variant === 'card') {
-    const isWide = fitMode === 'wide-banner' || !measured || measured.aspectRatio >= 1.65;
+    const isWide = fitMode === 'wide-banner' || (measured ? measured.aspectRatio >= 1.65 : false);
     return (
       <div className={`relative w-full h-48 sm:h-52 bg-slate-950 overflow-hidden ${className}`}>
         {!isWide && (
@@ -119,44 +119,35 @@ export function SmartPoster({
   }
 
   if (variant === 'showcase') {
-    const isWide = fitMode === 'wide-banner' || !measured || measured.aspectRatio >= 1.85;
+    const isWide = fitMode === 'wide-banner' || (measured ? measured.aspectRatio >= 1.85 : false);
     return (
       <div className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}>
         <img
           src={normalizedSrc}
-          alt=""
-          aria-hidden="true"
+          alt={alt}
+          onLoad={handleLoad}
           referrerPolicy="no-referrer"
           className={`absolute inset-0 w-full h-full object-cover transition-all duration-300 ${
-            isWide ? 'opacity-45 object-center' : 'scale-110 blur-2xl opacity-35'
+            isWide ? 'opacity-55 object-center' : 'scale-110 blur-2xl opacity-35'
           }`}
         />
         <div
           className={`absolute inset-0 z-[1] ${
             isWide
-              ? 'bg-gradient-to-r from-[#050C1D]/95 via-[#071430]/82 to-[#050C1D]/35'
+              ? 'bg-gradient-to-r from-[#050C1D]/92 via-[#071430]/75 to-[#050C1D]/20'
               : 'bg-gradient-to-r from-[#050C1D]/95 via-[#071430]/85 sm:via-[#071430]/65 to-[#050C1D]/25'
           }`}
         />
-        {!isWide && (
+        {measured && !isWide && (
           <div className="hidden sm:flex absolute inset-y-0 right-0 z-[2] w-[44%] items-center justify-end p-4">
             <img
               src={normalizedSrc}
-              alt={alt}
-              onLoad={handleLoad}
+              alt=""
+              aria-hidden="true"
               referrerPolicy="no-referrer"
               className="h-full max-w-full object-contain rounded-xl border border-sky-400/30 shadow-2xl"
             />
           </div>
-        )}
-        {isWide && (
-          <img
-            src={normalizedSrc}
-            alt={alt}
-            onLoad={handleLoad}
-            referrerPolicy="no-referrer"
-            className="sr-only"
-          />
         )}
       </div>
     );
@@ -168,7 +159,7 @@ export function SmartPoster({
       : fitMode === 'landscape-fit'
         ? 'h-56 sm:h-72'
         : 'h-44 sm:h-64';
-  const isBanner = !measured || (measured.aspectRatio >= 2.05 && measured.aspectRatio <= 3.6);
+  const isBanner = Boolean(measured && measured.aspectRatio >= 2.05 && measured.aspectRatio <= 3.6);
 
   return (
     <div className={`relative w-full ${heightCls} bg-slate-950 overflow-hidden transition-all duration-300 ${className}`}>

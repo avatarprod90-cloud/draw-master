@@ -45,6 +45,8 @@ export interface PublicEntryVerifyResult {
   drawScheduleMode: 'selected_day' | 'every_day';
   drawWeekdays: number[];
   verifiedAt?: string | null;
+  token?: string;
+  user?: AuthUser;
 }
 
 export interface Prize {

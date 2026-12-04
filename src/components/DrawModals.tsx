@@ -21,7 +21,7 @@ const WEEKDAY_OPTIONS: Array<{ day: number; letter: string; fullName: string }> 
 ];
 
 interface BillboardPreset {
-  id: '16:5' | '16:9' | '21:9' | '4:1';
+  id: 'wide-banner' | 'landscape-poster';
   label: string;
   description: string;
   width: number;
@@ -30,32 +30,18 @@ interface BillboardPreset {
 
 const BILLBOARD_PRESETS: BillboardPreset[] = [
   {
-    id: '16:5',
-    label: '16:5 Digital Billboard',
-    description: '1920 × 600 (Hero Banner)',
-    width: 1920,
-    height: 600,
+    id: 'wide-banner',
+    label: 'Wide banner',
+    description: '2048 × 711 px',
+    width: 2048,
+    height: 711,
   },
   {
-    id: '16:9',
-    label: '16:9 Widescreen',
-    description: '1920 × 1080 (HD Display)',
-    width: 1920,
-    height: 1080,
-  },
-  {
-    id: '21:9',
-    label: '21:9 Ultrawide',
-    description: '2100 × 900 (Stadium LED)',
-    width: 2100,
-    height: 900,
-  },
-  {
-    id: '4:1',
-    label: '4:1 Bulletin',
-    description: '2000 × 500 (Roadside 14×48)',
-    width: 2000,
-    height: 500,
+    id: 'landscape-poster',
+    label: 'Landscape poster',
+    description: '1378 × 1142 px',
+    width: 1378,
+    height: 1142,
   },
 ];
 
@@ -212,7 +198,7 @@ export function CreateEditDrawModal({
       ? existingDraw.prizes.map((p, idx) => ({ ...p, rankOrder: p.rankOrder || idx + 1 }))
       : [{ ...EMPTY_PRIZE }]
   );
-  const [billboardPreset, setBillboardPreset] = useState<BillboardPreset['id']>('16:5');
+  const [billboardPreset, setBillboardPreset] = useState<BillboardPreset['id']>('wide-banner');
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -564,17 +550,17 @@ export function CreateEditDrawModal({
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="block text-xs font-medium text-slate-300">
-                Promotional Poster (Auto-cropped & resized to standard billboard ratio · max 5MB)
+                Promotional Poster (Auto-cropped &amp; resized to 2048 × 711 px or 1378 × 1142 px · max 5MB)
               </label>
               <span className="inline-flex items-center gap-1 text-[11px] text-sky-300">
                 <Crop className="w-3.5 h-3.5" />
-                <span>Auto Billboard Fit</span>
+                <span>Auto Banner / Poster Fit</span>
               </span>
             </div>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <select
-                aria-label="Billboard aspect ratio preset"
+                aria-label="Poster size preset"
                 value={billboardPreset}
                 onChange={(e) => setBillboardPreset(e.target.value as BillboardPreset['id'])}
                 disabled={uploadingPoster}
@@ -610,7 +596,7 @@ export function CreateEditDrawModal({
                   src={posterUrl}
                   alt="Promotional poster preview"
                   referrerPolicy="no-referrer"
-                  className="h-16 w-48 object-cover rounded-lg border border-sky-500/30"
+                  className="h-24 w-auto max-w-[320px] object-contain bg-slate-950 rounded-lg border border-sky-500/30"
                 />
                 <button
                   type="button"

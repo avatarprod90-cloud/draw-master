@@ -259,3 +259,34 @@ export const STATUS_BADGES: Record<DrawStatus, { label: string; className: strin
     className: 'bg-purple-950/90 text-purple-300 border border-purple-500/40',
   },
 };
+
+const DASHBOARD_BILLBOARD_BY_CODE: Record<string, string> = {
+  'BL-DLD-001': '/assets/aistudio/ChatGPT_Image_Dec_4__2026__01_12_10_PM_2df07b98.webp',
+  'BL-MDC-002': '/assets/aistudio/9e603592-9c06-41bb-99f9-728390fb3fc8_ecbeeb8e.png',
+  'BL-DPD-003': '/assets/aistudio/1fed97df-b99e-4e7f-860e-8a68df72864c_086bb2f0.png',
+  'BL-HHS-004': '/assets/aistudio/41050c8b-19ed-4afb-8db2-5aad364834ee_ff0cbd77.png',
+  'BL-RPC-005': '/assets/aistudio/7a8b7444-86b1-4d13-89ea-8f16b22b63a9_fc47d472.png',
+  'BL-WEC-006': '/assets/aistudio/82e4de77-2f97-48a2-a0e9-7613934329b8_06b432ea.png',
+  'BL-LCP-007': '/assets/aistudio/6ce24d45-42dd-4a1d-8e1a-ac967118f19e_22fb4173.png',
+  'BL-FF-008': '/assets/aistudio/2c0ae774-621e-45ab-9057-220b4d49fb6d_76a6326f.png',
+  'BL-LR-009': '/assets/aistudio/7f954c73-f4f6-422f-844b-06cd294ec7f6_0a702960.png',
+};
+
+const DASHBOARD_BILLBOARD_BY_TITLE: Record<string, string> = {
+  'daily lucky draw': '/assets/aistudio/ChatGPT_Image_Dec_4__2026__01_12_10_PM_2df07b98.webp',
+  'match day challenge': '/assets/aistudio/9e603592-9c06-41bb-99f9-728390fb3fc8_ecbeeb8e.png',
+  'double points day': '/assets/aistudio/1fed97df-b99e-4e7f-860e-8a68df72864c_086bb2f0.png',
+  'happy hour specials': '/assets/aistudio/41050c8b-19ed-4afb-8db2-5aad364834ee_ff0cbd77.png',
+  'the regular punters club': '/assets/aistudio/7a8b7444-86b1-4d13-89ea-8f16b22b63a9_fc47d472.png',
+  'weekend challenge': '/assets/aistudio/82e4de77-2f97-48a2-a0e9-7613934329b8_06b432ea.png',
+  'lucky customer': '/assets/aistudio/6ce24d45-42dd-4a1d-8e1a-ac967118f19e_22fb4173.png',
+  'football fever': '/assets/aistudio/2c0ae774-621e-45ab-9057-220b4d49fb6d_76a6326f.png',
+  'loyalty rewards': '/assets/aistudio/7f954c73-f4f6-422f-844b-06cd294ec7f6_0a702960.png',
+};
+
+export function getDashboardBillboardUrl(draw: Pick<Draw, 'campaignCode' | 'title'>): string | null {
+  const byCode = DASHBOARD_BILLBOARD_BY_CODE[draw.campaignCode.trim().toUpperCase()];
+  if (byCode) return byCode;
+  return DASHBOARD_BILLBOARD_BY_TITLE[draw.title.trim().toLowerCase()] ?? null;
+}
+

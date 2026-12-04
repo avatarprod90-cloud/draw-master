@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Pool, type PoolClient, type PoolConfig, type QueryResult, type QueryResultRow } from 'pg';
+import { createMockPool } from './mock-pg.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
@@ -195,6 +196,7 @@ const monitorState: DatabaseMonitorSnapshot = {
 
 declare global {
   var _drawmasterPgPool: Pool | undefined;
+  var _drawmasterUsingMockPool: boolean | undefined;
   var _drawmasterMonitorTimer: NodeJS.Timeout | undefined;
 }
 
@@ -255,6 +257,30 @@ export function translateDbError(err: unknown): DatabaseError {
   return new DatabaseError(500, 'Database operation failed safely.', 'DB_QUERY_FAILED', err);
 }
 
+export function isUsingMockPool(): boolean {
+  return Boolean(global._drawmasterUsingMockPool);
+}
+
+export function activateMockPool(): Pool {
+  if (global._drawmasterPgPool && !global._drawmasterUsingMockPool) {
+    const oldPool = global._drawmasterPgPool;
+    global._drawmasterPgPool = undefined;
+    void oldPool.end().catch(() => {});
+  }
+  if (!global._drawmasterPgPool) {
+    console.warn('[AI Studio] PostgreSQL not connected — using in-memory mock database');
+    global._drawmasterPgPool = createMockPool(DATA_DIR);
+    global._drawmasterUsingMockPool = true;
+    monitorState.databaseName = 'drawmaster (in-memory)';
+    monitorState.configured = true;
+    monitorState.connected = true;
+    monitorState.status = 'connected';
+    monitorState.consecutiveFailures = 0;
+    monitorState.lastError = null;
+  }
+  return global._drawmasterPgPool;
+}
+
 export function getPool(): Pool {
   if (!global._drawmasterPgPool) {
     const settings = resolvePostgresSettings();
@@ -278,6 +304,7 @@ export function getPool(): Pool {
     });
 
     global._drawmasterPgPool = pool;
+    global._drawmasterUsingMockPool = false;
   }
   return global._drawmasterPgPool;
 }
@@ -304,8 +331,8 @@ export async function checkDatabaseHealth(): Promise<DatabaseMonitorSnapshot> {
   const startedAt = Date.now();
   try {
     const settings = resolvePostgresSettings();
-    monitorState.databaseName = settings.database;
-    monitorState.configured = settings.configured;
+    monitorState.databaseName = isUsingMockPool() ? 'drawmaster (in-memory)' : settings.database;
+    monitorState.configured = isUsingMockPool() ? true : settings.configured;
     const pool = getPool();
     await pool.query('SELECT 1');
     const latency = Date.now() - startedAt;

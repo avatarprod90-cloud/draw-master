@@ -213,16 +213,7 @@ async function startLocalPostgresInternal(): Promise<LocalPostgresStatus> {
     return { isLocalManaged: true, freshlyInitialized: false };
   }
 
-  let binDir = findPostgresBinDir();
-  if (!binDir && typeof process.getuid === 'function' && process.getuid() === 0) {
-    console.log('[PostgreSQL Local] Installing PostgreSQL server binaries...');
-    await runProcess('apt-get', ['update', '-qq']);
-    await runProcess('apt-get', ['install', '-y', '--no-install-recommends', 'postgresql'], {
-      env: { ...process.env, DEBIAN_FRONTEND: 'noninteractive' },
-    });
-    binDir = findPostgresBinDir();
-  }
-
+  const binDir = findPostgresBinDir();
   if (!binDir) {
     return { isLocalManaged: false, freshlyInitialized: false };
   }
