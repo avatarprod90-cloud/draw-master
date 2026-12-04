@@ -637,14 +637,14 @@ export function CustomerPortal({
     >
       <div
         style={detailDraw ? { borderColor: detailPosterTheme.headerBorder } : undefined}
-        className="px-5 py-5 flex items-center justify-between border-b border-sky-500/15"
+        className="px-4 sm:px-5 py-4 sm:py-5 flex items-center justify-between gap-2 border-b border-sky-500/15"
       >
         <BrandLogo size="md" subtitle="PUNTER PORTAL" />
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
           aria-label="Close navigation menu"
-          className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70"
+          className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 shrink-0"
         >
           <X className="w-5 h-5" />
         </button>
@@ -664,7 +664,7 @@ export function CustomerPortal({
                   ? { backgroundImage: detailPosterTheme.activeChipBg }
                   : undefined
               }
-              className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                 active
                   ? 'bg-gradient-to-r from-sky-600/90 to-blue-700/80 text-white shadow-sm'
                   : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
@@ -692,7 +692,7 @@ export function CustomerPortal({
           <button
             type="button"
             onClick={handleBack}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-colors cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft
               style={detailDraw ? { color: detailPosterTheme.primarySoft } : undefined}
@@ -738,7 +738,7 @@ export function CustomerPortal({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative w-72 max-w-[82vw] h-full z-10">{sidebarContent}</aside>
+          <aside className="relative w-72 max-w-[85vw] h-full z-10">{sidebarContent}</aside>
         </div>
       )}
 
@@ -794,7 +794,7 @@ export function CustomerPortal({
                     }
                   : undefined
               }
-              className="rounded-xl border border-sky-400/55 bg-gradient-to-b from-[#0C214A] via-[#061332] to-[#081A3D] px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[40px] flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_1px_0_rgba(125,211,252,0.35),0_0_16px_rgba(14,165,233,0.18)]"
+              className="rounded-xl border border-sky-400/55 bg-gradient-to-b from-[#0C214A] via-[#061332] to-[#081A3D] px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[40px] flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 shadow-[inset_0_1px_0_rgba(125,211,252,0.35),0_0_16px_rgba(14,165,233,0.18)]"
             >
               <Wallet
                 style={detailDraw ? { color: detailPosterTheme.accentText } : undefined}
@@ -866,7 +866,7 @@ export function CustomerPortal({
             <>
               {activeTab === 'dashboard' && (
                 <div className="space-y-5 sm:space-y-6">
-                  <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                  <section className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                     <div className="betlink-card rounded-2xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-4 min-w-0">
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
                         <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-sky-400" />
@@ -926,14 +926,14 @@ export function CustomerPortal({
 
                   <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     <div
-                      className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden flex flex-col"
+                      className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden flex flex-col min-w-0"
                       onMouseEnter={() => setSlidePaused(true)}
                       onMouseLeave={() => setSlidePaused(false)}
                     >
-                      <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
-                        <div className="flex items-center gap-2.5 flex-wrap">
+                      <div className="px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
                           <BrandLogo size="sm" />
-                          <span className="font-display text-[11px] sm:text-xs font-extrabold tracking-[0.2em] sm:tracking-[0.22em] text-gold-3d">
+                          <span className="font-display text-[11px] sm:text-xs font-extrabold tracking-[0.14em] sm:tracking-[0.22em] text-gold-3d">
                             LUCKY DRAW CAMPAIGN
                           </span>
                         </div>
@@ -958,7 +958,7 @@ export function CustomerPortal({
                             </button>
                           )}
 
-                          <div className="px-4 sm:px-5 py-3 bg-[#050C1D]/90 flex items-center justify-center gap-2 flex-wrap">
+                          <div className="px-3 sm:px-5 py-2 bg-[#050C1D]/90 flex items-center justify-center gap-1 flex-wrap">
                             {slideshowDraws.map((item, idx) => (
                               <button
                                 key={item.id}
@@ -966,12 +966,16 @@ export function CustomerPortal({
                                 onClick={() => setSlideIndex(idx)}
                                 aria-label={`Show draw ${item.title}`}
                                 title={`${item.campaignCode} · ${item.title}`}
-                                className={`h-2 rounded-full transition-all cursor-pointer ${
-                                  idx === safeSlideIndex
-                                    ? 'w-7 betlink-gold-dot'
-                                    : 'w-2.5 bg-slate-600 hover:bg-slate-400'
-                                }`}
-                              />
+                                className="min-h-[32px] px-1 inline-flex items-center justify-center cursor-pointer"
+                              >
+                                <span
+                                  className={`block h-2 rounded-full transition-all ${
+                                    idx === safeSlideIndex
+                                      ? 'w-7 betlink-gold-dot'
+                                      : 'w-2.5 bg-slate-600 hover:bg-slate-400'
+                                  }`}
+                                />
+                              </button>
                             ))}
                           </div>
                         </>
@@ -1004,25 +1008,25 @@ export function CustomerPortal({
 
                         <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2 text-center bg-slate-950/75 border border-sky-500/20 rounded-xl p-2.5 sm:p-3">
                           <div>
-                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
+                            <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-white">
                               {countdown.days}
                             </p>
                             <p className="text-[11px] text-slate-400">Days</p>
                           </div>
                           <div>
-                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
+                            <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-white">
                               {countdown.hours}
                             </p>
                             <p className="text-[11px] text-slate-400">Hrs</p>
                           </div>
                           <div>
-                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
+                            <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-white">
                               {countdown.minutes}
                             </p>
                             <p className="text-[11px] text-slate-400">Min</p>
                           </div>
                           <div>
-                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-amber-300">
+                            <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-amber-300">
                               {countdown.seconds}
                             </p>
                             <p className="text-[11px] text-slate-400">Sec</p>
@@ -1128,20 +1132,20 @@ export function CustomerPortal({
                                   </span>
                                 </div>
 
-                                <div className="grid grid-cols-3 gap-2 text-[11px] rounded-lg bg-slate-900/70 border border-slate-800/80 p-2.5">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] rounded-lg bg-slate-900/70 border border-slate-800/80 p-2.5">
                                   <div className="min-w-0">
                                     <span className="text-slate-400 block">Start</span>
                                     <span className="font-mono-tabular text-slate-200 font-semibold">
                                       {formatDate(draw.startDate)}
                                     </span>
                                   </div>
-                                  <div className="min-w-0">
+                                  <div className="min-w-0 text-right sm:text-left">
                                     <span className="text-slate-400 block">Close</span>
                                     <span className="font-mono-tabular text-slate-200 font-semibold">
                                       {formatDate(draw.closeDate)}
                                     </span>
                                   </div>
-                                  <div className="min-w-0 text-right">
+                                  <div className="col-span-2 sm:col-span-1 min-w-0 sm:text-right pt-1.5 sm:pt-0 border-t border-slate-800/70 sm:border-t-0">
                                     <span className="text-slate-400 block">Draw</span>
                                     <span className="font-mono-tabular text-amber-300 font-semibold break-words">
                                       {formatDrawDateDisplay(
@@ -1169,7 +1173,7 @@ export function CustomerPortal({
                                     <button
                                       type="button"
                                       onClick={() => setRulesModalDraw(draw)}
-                                      className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                                      className="min-h-[38px] px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
                                     >
                                       Rules
                                     </button>
@@ -1177,7 +1181,7 @@ export function CustomerPortal({
                                       type="button"
                                       disabled={!joinable}
                                       onClick={() => openDrawDetail(draw, 'buy')}
-                                      className={`px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                                      className={`min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                                         joinable
                                           ? 'betlink-gold-btn'
                                           : 'bg-slate-800 text-slate-400 border border-slate-700'
@@ -1200,7 +1204,7 @@ export function CustomerPortal({
                         </div>
 
                         <div className="hidden md:block overflow-x-auto">
-                          <table className="w-full text-left border-collapse">
+                          <table className="w-full min-w-[640px] text-left border-collapse">
                             <thead>
                               <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400">
                                 <th className="py-2.5 pr-3">Draw Name</th>
@@ -1387,8 +1391,8 @@ export function CustomerPortal({
                               </div>
 
                               <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
-                                <div className="grid grid-cols-3 gap-2 text-[11px] sm:text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-2.5 sm:p-3">
-                                  <div className="min-w-0">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] sm:text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-2.5 sm:p-3">
+                                  <div className="col-span-2 sm:col-span-1 min-w-0 pb-1.5 sm:pb-0 border-b border-slate-800/70 sm:border-b-0">
                                     <span className="text-slate-400 block">Selected Day</span>
                                     <span className="text-amber-300 font-mono-tabular font-semibold break-words">
                                       {formatDrawDateDisplay(
@@ -1421,7 +1425,7 @@ export function CustomerPortal({
                                       e.stopPropagation();
                                       setRulesModalDraw(promo);
                                     }}
-                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
+                                    className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
                                   >
                                     <FileText className="w-3.5 h-3.5" />
                                     <span>Official Rules</span>
@@ -1476,20 +1480,20 @@ export function CustomerPortal({
                               )}
                             </div>
 
-                            <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 p-2.5">
-                              <div className="min-w-0">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 p-2.5">
+                              <div className="col-span-2 sm:col-span-1 min-w-0 pb-1.5 sm:pb-0 border-b border-slate-800/70 sm:border-b-0">
                                 <span className="text-slate-400 block text-[10px]">Ticket Ref</span>
                                 <span className="font-mono-tabular text-sky-300 font-semibold break-all">
                                   {entry.externalRef}
                                 </span>
                               </div>
-                              <div>
+                              <div className="min-w-0">
                                 <span className="text-slate-400 block text-[10px]">Tickets</span>
                                 <span className="font-mono-tabular text-white font-semibold">
                                   {entry.ticketCount}
                                 </span>
                               </div>
-                              <div className="text-right">
+                              <div className="min-w-0 text-right">
                                 <span className="text-slate-400 block text-[10px]">Draw Date</span>
                                 <span className="font-mono-tabular text-slate-300">
                                   {formatDate(entry.drawDate)}
@@ -1579,8 +1583,8 @@ export function CustomerPortal({
 
               {activeTab === 'results' && (
                 <section className="betlink-card rounded-2xl overflow-hidden">
-                  <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between">
-                    <div>
+                  <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <h2 className="font-display text-base font-bold text-white">
                         Audited &amp; Finalized Draw Winners
                       </h2>
@@ -1613,16 +1617,16 @@ export function CustomerPortal({
                               </span>
                             </div>
 
-                            <p className="text-slate-200 font-medium">{res.prizeTitle}</p>
+                            <p className="text-slate-200 font-medium break-words">{res.prizeTitle}</p>
 
                             <div className="rounded-lg bg-slate-950/60 border border-slate-800/80 p-2.5 flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-slate-200">
+                              <span className="text-slate-200 min-w-0 break-words">
                                 {res.winnerDisplay}{' '}
                                 <span className="text-slate-400 font-mono-tabular">
                                   ({res.entrantRef})
                                 </span>
                               </span>
-                              <span className="font-mono-tabular text-slate-400 text-[11px]">
+                              <span className="font-mono-tabular text-slate-400 text-[11px] shrink-0">
                                 {formatDateTime(res.finalizedAt)}
                               </span>
                             </div>
@@ -1708,7 +1712,7 @@ export function CustomerPortal({
                 type="button"
                 onClick={closeJoinModal}
                 aria-label="Close join draw dialog"
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1737,7 +1741,7 @@ export function CustomerPortal({
                       setBuyError(null);
                       setBuyReceipt(null);
                     }}
-                    className="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                    className="w-full min-w-0 rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
                   >
                     {joinableDraws.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -1749,9 +1753,9 @@ export function CustomerPortal({
 
                 {selectedJoinDraw && (
                   <div className="rounded-xl bg-slate-950/75 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div>
-                      <p className="font-semibold text-white">{selectedJoinDraw.title}</p>
-                      <p className="text-[11px] text-slate-400 font-mono-tabular">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-white break-words">{selectedJoinDraw.title}</p>
+                      <p className="text-[11px] text-slate-400 font-mono-tabular break-words">
                         {selectedJoinDraw.campaignCode} · Draw:{' '}
                         {formatDrawDateDisplay(
                           selectedJoinDraw.drawDate,
@@ -1761,7 +1765,7 @@ export function CustomerPortal({
                       </p>
                     </div>
                     {selectedJoinDraw.prizes[0] && (
-                      <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold">
+                      <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold shrink-0">
                         {selectedJoinDraw.prizes[0].valueDisplay}
                       </span>
                     )}
@@ -1775,14 +1779,14 @@ export function CustomerPortal({
                       setJoinMode('scan');
                       setBuyError(null);
                     }}
-                    className={`py-2.5 sm:py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`min-h-[42px] py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-w-0 ${
                       joinMode === 'scan'
                         ? 'betlink-gold-btn'
                         : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                     }`}
                   >
                     <QrCode className="w-4 h-4 shrink-0" />
-                    <span className="truncate">Scan Ticket / Voucher</span>
+                    <span className="truncate">Scan Ticket</span>
                   </button>
                   <button
                     type="button"
@@ -1791,7 +1795,7 @@ export function CustomerPortal({
                       setJoinMode('buy');
                       setScanError(null);
                     }}
-                    className={`py-2.5 sm:py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`min-h-[42px] py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-w-0 ${
                       joinMode === 'buy'
                         ? 'betlink-gold-btn'
                         : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
@@ -1840,12 +1844,12 @@ export function CustomerPortal({
                       </p>
                     )}
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
                       {cameraActive ? (
                         <button
                           type="button"
                           onClick={stopCamera}
-                          className="py-2.5 sm:py-2 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="min-h-[40px] py-2 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <CameraOff className="w-4 h-4 shrink-0" />
                           <span>Stop Camera</span>
@@ -1854,14 +1858,14 @@ export function CustomerPortal({
                         <button
                           type="button"
                           onClick={handleStartCamera}
-                          className="betlink-blue-btn py-2.5 sm:py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="min-h-[40px] betlink-blue-btn py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <Camera className="w-4 h-4 shrink-0" />
                           <span>Start Camera</span>
                         </button>
                       )}
 
-                      <label className="py-2.5 sm:py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                      <label className="min-h-[40px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
                         <ImageUp className="w-4 h-4 text-amber-400 shrink-0" />
                         <span>Scan Image</span>
                         <input
@@ -1947,7 +1951,7 @@ export function CustomerPortal({
                         <button
                           type="button"
                           onClick={closeJoinModal}
-                          className="px-3.5 py-2.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                          className="min-h-[40px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
                         >
                           {scanResult?.eligible ? 'Done' : 'Cancel'}
                         </button>
@@ -1958,7 +1962,7 @@ export function CustomerPortal({
                               closeJoinModal();
                               navigateTab('entries');
                             }}
-                            className="betlink-blue-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer"
+                            className="min-h-[40px] betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
                           >
                             View My Entries
                           </button>
@@ -1966,7 +1970,7 @@ export function CustomerPortal({
                           <button
                             type="submit"
                             disabled={scanVerifying}
-                            className="betlink-gold-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                            className="min-h-[40px] betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
                           >
                             {scanVerifying ? 'Joining...' : 'Verify & Join Draw'}
                           </button>
@@ -1989,7 +1993,7 @@ export function CustomerPortal({
                             key={qty}
                             type="button"
                             onClick={() => setBuyTicketCount(qty)}
-                            className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold font-mono-tabular border cursor-pointer transition-colors ${
+                            className={`min-h-[40px] px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold font-mono-tabular border cursor-pointer transition-colors ${
                               buyTicketCount === qty
                                 ? 'bg-sky-600 border-sky-400 text-white'
                                 : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
@@ -2010,7 +2014,7 @@ export function CustomerPortal({
                               Math.min(100, Math.max(1, Number(e.target.value) || 1))
                             )
                           }
-                          className="w-24 rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 sm:py-1.5 text-sm text-white font-mono-tabular focus:outline-none focus:border-amber-400"
+                          className="flex-1 min-w-[76px] min-h-[40px] rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 sm:py-1.5 text-sm text-white font-mono-tabular focus:outline-none focus:border-amber-400"
                         />
                       </div>
                     </div>
@@ -2092,7 +2096,7 @@ export function CustomerPortal({
                       <button
                         type="button"
                         onClick={closeJoinModal}
-                        className="px-3.5 py-2.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
                       >
                         {buyReceipt ? 'Done' : 'Cancel'}
                       </button>
@@ -2103,7 +2107,7 @@ export function CustomerPortal({
                             closeJoinModal();
                             navigateTab('entries');
                           }}
-                          className="betlink-blue-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer"
+                          className="min-h-[40px] betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
                         >
                           View My Entries
                         </button>
@@ -2111,9 +2115,9 @@ export function CustomerPortal({
                         <button
                           type="submit"
                           disabled={buyingTicket}
-                          className="betlink-gold-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                          className="min-h-[40px] betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                         >
-                          <Ticket className="w-4 h-4" />
+                          <Ticket className="w-4 h-4 shrink-0" />
                           <span>
                             {buyingTicket
                               ? 'Issuing Ticket...'
@@ -2138,7 +2142,7 @@ export function CustomerPortal({
                 <p className="text-xs font-mono-tabular text-sky-300">
                   {rulesModalDraw.campaignCode}
                 </p>
-                <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                <h3 className="font-display text-base sm:text-lg font-bold text-white break-words">
                   {rulesModalDraw.title} · Official Rules
                 </h3>
               </div>
@@ -2146,7 +2150,7 @@ export function CustomerPortal({
                 type="button"
                 onClick={() => setRulesModalDraw(null)}
                 aria-label="Close rules dialog"
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2158,7 +2162,7 @@ export function CustomerPortal({
               <button
                 type="button"
                 onClick={() => setRulesModalDraw(null)}
-                className="px-4 py-2.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
               >
                 Close
               </button>

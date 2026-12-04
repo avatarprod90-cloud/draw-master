@@ -404,7 +404,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {canCreate && (
               <button
                 type="button"
@@ -412,10 +412,12 @@ export default function App() {
                   setEditingDraw(null);
                   setDrawModalOpen(true);
                 }}
-                className="hidden sm:inline-flex betlink-gold-btn items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer"
+                aria-label="Create New Draw"
+                className="inline-flex betlink-gold-btn items-center justify-center gap-1.5 min-h-[40px] px-2.5 sm:px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>Create New Draw</span>
+                <Plus className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Create New Draw</span>
+                <span className="sm:hidden">New</span>
               </button>
             )}
             <div className="flex items-center gap-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 px-2.5 sm:px-3 py-1.5 min-h-[40px]">

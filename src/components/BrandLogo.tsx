@@ -13,24 +13,24 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const ringDims =
     size === 'lg'
-      ? 'w-16 h-16 p-3.5 border-[2.5px]'
+      ? 'w-14 h-14 sm:w-16 sm:h-16 p-3 sm:p-3.5 border-[2.5px]'
       : size === 'sm'
-        ? 'w-9 h-9 p-2 border-[1.5px]'
-        : 'w-12 h-12 p-2.5 border-2';
+        ? 'w-8 h-8 sm:w-9 sm:h-9 p-1.5 sm:p-2 border-[1.5px]'
+        : 'w-11 h-11 sm:w-12 sm:h-12 p-2 sm:p-2.5 border-2';
 
   const titleClass =
     size === 'lg'
-      ? 'text-2xl sm:text-[30px]'
+      ? 'text-xl sm:text-[30px]'
       : size === 'sm'
-        ? 'text-base'
-        : 'text-xl sm:text-[22px]';
+        ? 'text-sm sm:text-base'
+        : 'text-lg sm:text-[22px]';
 
   const subtitleClass =
     size === 'lg'
-      ? 'text-[10px] sm:text-[11px] tracking-[0.26em]'
+      ? 'text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.26em]'
       : size === 'sm'
-        ? 'text-[8px] tracking-[0.2em]'
-        : 'text-[9px] sm:text-[10px] tracking-[0.24em]';
+        ? 'text-[7.5px] sm:text-[8px] tracking-[0.12em] sm:tracking-[0.2em]'
+        : 'text-[8.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.24em]';
 
   const blueStroke = tone === 'light' ? 'border-[#0035D5]' : 'border-[#1A68FF]';
   const blueBg = tone === 'light' ? 'bg-[#0035D5]' : 'bg-[#1A68FF]';
@@ -39,7 +39,7 @@ export function BrandLogo({
 
   return (
     <div
-      className={`select-none inline-flex items-center gap-3 ${
+      className={`select-none max-w-full min-w-0 inline-flex items-center gap-2.5 sm:gap-3 ${
         centered ? 'flex-col text-center gap-2.5' : ''
       }`}
     >
@@ -56,11 +56,11 @@ export function BrandLogo({
       {!centered && (
         <div
           aria-hidden="true"
-          className={`${size === 'lg' ? 'w-[2px]' : 'w-[1.5px]'} self-stretch my-1.5 ${blueBg}`}
+          className={`${size === 'lg' ? 'w-[2px]' : 'w-[1.5px]'} self-stretch my-1.5 shrink-0 ${blueBg}`}
         />
       )}
 
-      <div className={centered ? 'text-center' : 'text-left'}>
+      <div className={`min-w-0 ${centered ? 'text-center' : 'text-left'}`}>
         <span
           className={`font-display font-extrabold tracking-tight leading-none block ${titleClass}`}
         >
@@ -69,7 +69,7 @@ export function BrandLogo({
         </span>
         {subtitle && (
           <span
-            className={`block font-display font-bold uppercase mt-1.5 leading-none ${subtitleClass} ${
+            className={`block font-display font-bold uppercase mt-1 sm:mt-1.5 leading-tight break-words ${subtitleClass} ${
               tone === 'light' ? 'text-[#1E293B]' : 'text-slate-100/90'
             }`}
           >

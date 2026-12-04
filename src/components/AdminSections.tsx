@@ -132,7 +132,7 @@ export function Sidebar({
     >
       <div
         style={posterTheme ? { borderColor: posterTheme.headerBorder } : undefined}
-        className="px-5 py-5 flex items-center justify-between border-b border-sky-500/15"
+        className="px-4 sm:px-5 py-4 sm:py-5 flex items-center justify-between gap-2 border-b border-sky-500/15"
       >
         <BrandLogo
           size="md"
@@ -142,7 +142,7 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation menu"
-          className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70"
+          className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center shrink-0 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70"
         >
           <X className="w-5 h-5" />
         </button>
@@ -163,7 +163,7 @@ export function Sidebar({
                   ? { backgroundImage: posterTheme.activeChipBg }
                   : undefined
               }
-              className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                 active
                   ? 'bg-gradient-to-r from-sky-600/90 to-blue-700/80 text-white shadow-sm'
                   : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
@@ -191,7 +191,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-red-950/40 hover:text-red-200 transition-colors cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-red-950/40 hover:text-red-200 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0 text-slate-400" />
             <span>Logout</span>
@@ -224,7 +224,7 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative w-72 max-w-[82vw] h-full z-10">{sidebarContent}</aside>
+          <aside className="relative w-72 max-w-[85vw] h-full z-10">{sidebarContent}</aside>
         </div>
       )}
     </>
@@ -310,8 +310,8 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
+      <section className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
             <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-sky-400" />
           </div>
@@ -325,7 +325,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
+        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
             <Users className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
           </div>
@@ -339,7 +339,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
+        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-500/15 betlink-gold-ring flex items-center justify-center shrink-0">
             <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-[#f6ca45]" />
           </div>
@@ -354,7 +354,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
+        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center shrink-0">
             <Archive className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
           </div>
@@ -369,14 +369,14 @@ export function DashboardView({
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div
-          className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden flex flex-col"
+          className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden flex flex-col min-w-0"
           onMouseEnter={() => setSlidePaused(true)}
           onMouseLeave={() => setSlidePaused(false)}
         >
-          <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-2.5 flex-wrap">
+            <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
               <BrandLogo size="sm" />
-              <span className="font-display text-xs font-extrabold tracking-[0.22em] text-gold-3d">
+              <span className="font-display text-[11px] sm:text-xs font-extrabold tracking-[0.14em] sm:tracking-[0.22em] text-gold-3d">
                 LUCKY DRAW CAMPAIGN
               </span>
             </div>
@@ -401,7 +401,7 @@ export function DashboardView({
                 </button>
               )}
 
-              <div className="px-5 py-3 bg-[#050C1D]/90 flex items-center justify-center gap-2 flex-wrap">
+              <div className="px-3.5 sm:px-5 py-2.5 bg-[#050C1D]/90 flex items-center justify-center gap-1 flex-wrap">
                 {slideshowDraws.map((item, idx) => (
                   <button
                     key={item.id}
@@ -409,12 +409,16 @@ export function DashboardView({
                     onClick={() => setSlideIndex(idx)}
                     aria-label={`Show draw ${item.title}`}
                     title={`${item.campaignCode} · ${item.title}`}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      idx === safeSlideIndex
-                        ? 'w-7 betlink-gold-dot'
-                        : 'w-2.5 bg-slate-600 hover:bg-slate-400'
-                    }`}
-                  />
+                    className="min-h-[32px] px-1 inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      className={`h-2 rounded-full transition-all block ${
+                        idx === safeSlideIndex
+                          ? 'w-7 betlink-gold-dot'
+                          : 'w-2.5 bg-slate-600 hover:bg-slate-400'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </>
@@ -441,12 +445,12 @@ export function DashboardView({
           )}
         </div>
 
-        <div className="lg:col-span-4 betlink-card rounded-2xl p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 betlink-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-amber-300">
-                <Clock className="w-5 h-5" />
-                <h3 className="font-display text-base font-bold text-white">Next Draw</h3>
+              <div className="flex items-center gap-2 text-amber-300 min-w-0">
+                <Clock className="w-5 h-5 shrink-0" />
+                <h3 className="font-display text-base font-bold text-white truncate">Next Draw</h3>
               </div>
               {countdownTarget && (
                 <span className="text-[11px] font-mono-tabular text-sky-300 truncate max-w-[140px]">
@@ -455,23 +459,23 @@ export function DashboardView({
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-4 gap-2 text-center bg-slate-950/75 border border-sky-500/20 rounded-xl p-3">
+            <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2 text-center bg-slate-950/75 border border-sky-500/20 rounded-xl p-2.5 sm:p-3">
               <div>
-                <p className="font-mono-tabular text-2xl font-bold text-white">{countdown.days}</p>
+                <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-white">{countdown.days}</p>
                 <p className="text-[11px] text-slate-400">Days</p>
               </div>
               <div>
-                <p className="font-mono-tabular text-2xl font-bold text-white">{countdown.hours}</p>
+                <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-white">{countdown.hours}</p>
                 <p className="text-[11px] text-slate-400">Hrs</p>
               </div>
               <div>
-                <p className="font-mono-tabular text-2xl font-bold text-white">
+                <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-white">
                   {countdown.minutes}
                 </p>
                 <p className="text-[11px] text-slate-400">Min</p>
               </div>
               <div>
-                <p className="font-mono-tabular text-2xl font-bold text-amber-300">
+                <p className="font-mono-tabular text-xl sm:text-2xl lg:text-lg xl:text-2xl font-bold text-amber-300">
                   {countdown.seconds}
                 </p>
                 <p className="text-[11px] text-slate-400">Sec</p>
@@ -481,20 +485,20 @@ export function DashboardView({
             {countdownTarget ? (
               <div className="mt-4 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400">Campaign:</span>
-                  <span className="font-semibold text-white truncate max-w-[175px]">
+                  <span className="text-slate-400 shrink-0">Campaign:</span>
+                  <span className="font-semibold text-white truncate min-w-0 text-right">
                     {countdownTarget.title}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400">Draw Type:</span>
-                  <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold">
+                  <span className="text-slate-400 shrink-0">Draw Type:</span>
+                  <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold truncate max-w-[65%]">
                     {countdownTarget.drawType}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400">Draw Date:</span>
-                  <span className="font-mono-tabular font-semibold text-white">
+                  <span className="text-slate-400 shrink-0">Draw Date:</span>
+                  <span className="font-mono-tabular font-semibold text-white min-w-0 text-right break-words">
                     {formatDrawDateDisplay(
                       countdownTarget.drawDate,
                       countdownTarget.drawScheduleMode,
@@ -514,7 +518,7 @@ export function DashboardView({
             type="button"
             disabled={!countdownTarget}
             onClick={() => countdownTarget && onViewDraw(countdownTarget)}
-            className="mt-4 w-full betlink-blue-btn rounded-lg py-2.5 px-4 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
+            className="mt-4 w-full min-h-[42px] betlink-blue-btn rounded-lg py-2.5 px-4 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
           >
             <span>View Details</span>
             <ArrowRight className="w-4 h-4" />
@@ -572,20 +576,20 @@ export function DashboardView({
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-950/70 border border-slate-800/80 p-2 text-[11px]">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 rounded-lg bg-slate-950/70 border border-slate-800/80 p-2.5 text-[11px]">
                         <div className="min-w-0">
                           <span className="text-slate-400 block">Start</span>
                           <span className="font-mono-tabular text-slate-200">
                             {formatDate(draw.startDate)}
                           </span>
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 text-right sm:text-left">
                           <span className="text-slate-400 block">Closes</span>
                           <span className="font-mono-tabular text-slate-200">
                             {formatDate(draw.closeDate)}
                           </span>
                         </div>
-                        <div className="min-w-0 text-right">
+                        <div className="min-w-0 col-span-2 sm:col-span-1 sm:text-right">
                           <span className="text-slate-400 block">Draw Date</span>
                           <span className="font-mono-tabular text-amber-300 break-words">
                             {formatDrawDateDisplay(
@@ -600,7 +604,7 @@ export function DashboardView({
                       <button
                         type="button"
                         onClick={() => onViewDraw(draw)}
-                        className="w-full betlink-blue-btn px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                        className="w-full min-h-[40px] betlink-blue-btn px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer"
                       >
                         View
                       </button>
@@ -610,7 +614,7 @@ export function DashboardView({
               </div>
 
               <div className="hidden md:block overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[640px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400">
                       <th className="py-2.5 pr-3">Draw Name</th>
@@ -675,14 +679,14 @@ export function DashboardView({
           )}
         </div>
 
-        <div className="lg:col-span-4 betlink-card rounded-2xl p-5">
+        <div className="lg:col-span-4 betlink-card rounded-2xl p-4 sm:p-5 min-w-0">
           <h3 className="font-display text-base font-bold text-white mb-4">Quick Actions</h3>
           <div className="space-y-2.5">
             {canCreate && (
               <button
                 type="button"
                 onClick={onCreateDraw}
-                className="w-full betlink-gold-btn rounded-lg py-2.5 px-4 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[42px] betlink-gold-btn rounded-lg py-2.5 px-4 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Create New Draw</span>
@@ -691,7 +695,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('entrants')}
-              className="w-full betlink-blue-btn rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[42px] betlink-blue-btn rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               <span>Import Entrants</span>
@@ -699,7 +703,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('winners')}
-              className="w-full betlink-blue-btn rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[42px] betlink-blue-btn rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
             >
               <Trophy className="w-4 h-4" />
               <span>Select Winner</span>
@@ -707,7 +711,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('history')}
-              className="w-full rounded-lg py-2.5 px-4 text-sm font-semibold bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[42px] rounded-lg py-2.5 px-4 text-sm font-semibold bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center gap-2 cursor-pointer"
             >
               <Archive className="w-4 h-4" />
               <span>View Draw History</span>
@@ -717,10 +721,10 @@ export function DashboardView({
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="betlink-card rounded-2xl p-5 flex flex-col justify-between">
+        <div className="betlink-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <CalendarClock className="w-4 h-4 text-amber-400" />
+              <CalendarClock className="w-4 h-4 text-amber-400 shrink-0" />
               <h3 className="font-display text-base font-bold text-white">Draw Cycle Overview</h3>
             </div>
             {nextDraw ? (
@@ -731,20 +735,20 @@ export function DashboardView({
                 <p className="text-xs text-slate-400 text-center mt-0.5">
                   Next Cycle: {nextDraw.projectedNextCycle.cycleLabel}
                 </p>
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
-                  <div className="rounded-lg bg-slate-950/75 border border-emerald-500/35 p-2.5">
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3 gap-2 text-center">
+                  <div className="rounded-lg bg-slate-950/75 border border-emerald-500/35 p-2.5 min-w-0">
                     <p className="text-[11px] font-semibold text-emerald-300">Current</p>
                     <p className="text-xs font-mono-tabular text-white mt-0.5 break-words">
                       {nextDraw.cycleLabel}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-950/75 border border-sky-500/40 p-2.5">
+                  <div className="rounded-lg bg-slate-950/75 border border-sky-500/40 p-2.5 min-w-0">
                     <p className="text-[11px] font-semibold text-sky-300">Next Cycle</p>
                     <p className="text-xs font-mono-tabular text-white mt-0.5 break-words">
                       {nextDraw.projectedNextCycle.cycleLabel}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-950/75 border border-slate-700 p-2.5">
+                  <div className="rounded-lg bg-slate-950/75 border border-slate-700 p-2.5 min-w-0">
                     <p className="text-[11px] font-semibold text-slate-400">Draw Date</p>
                     <p className="text-xs font-mono-tabular text-slate-200 mt-0.5 break-words">
                       {formatDrawDateDisplay(
@@ -766,25 +770,25 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onPreviewNextCycle(nextDraw)}
-              className="mt-4 w-full rounded-lg py-2 px-3 bg-sky-950/80 hover:bg-sky-900/80 border border-sky-500/35 text-xs font-semibold text-sky-200 cursor-pointer"
+              className="mt-4 w-full min-h-[40px] rounded-lg py-2 px-3 bg-sky-950/80 hover:bg-sky-900/80 border border-sky-500/35 text-xs font-semibold text-sky-200 cursor-pointer"
             >
               Preview & Approve Next Cycle
             </button>
           )}
         </div>
 
-        <div className="betlink-card rounded-2xl p-5 flex flex-col justify-between">
+        <div className="betlink-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Trophy className="w-4 h-4 text-amber-400" />
+              <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
               <h3 className="font-display text-base font-bold text-white">Latest Winner</h3>
             </div>
             {summary?.latestWinner ? (
-              <div className="space-y-1.5">
-                <p className="font-display text-lg font-bold text-white">
+              <div className="space-y-1.5 min-w-0">
+                <p className="font-display text-lg font-bold text-white break-words">
                   {summary.latestWinner.winnerName}
                 </p>
-                <p className="text-xs text-amber-300 font-semibold">
+                <p className="text-xs text-amber-300 font-semibold break-words">
                   {summary.latestWinner.drawTitle} · {summary.latestWinner.prizeTitle}
                 </p>
                 <p className="font-mono-tabular text-xl font-extrabold text-white">
@@ -804,17 +808,17 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('winners')}
-            className="mt-4 w-full betlink-gold-btn rounded-lg py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            className="mt-4 w-full min-h-[40px] betlink-gold-btn rounded-lg py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>View Winner Details</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="betlink-card rounded-2xl p-5 flex flex-col justify-between">
+        <div className="betlink-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <DatabaseBackup className="w-4 h-4 text-sky-400" />
+              <DatabaseBackup className="w-4 h-4 text-sky-400 shrink-0" />
               <h3 className="font-display text-base font-bold text-white">Reminders & Backups</h3>
             </div>
             <div className="space-y-2.5 text-xs">
@@ -823,7 +827,7 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => onNavigate('schedule')}
-                  className="font-mono-tabular font-bold text-amber-300 hover:underline cursor-pointer"
+                  className="font-mono-tabular font-bold text-amber-300 hover:underline cursor-pointer shrink-0"
                 >
                   {dueNotifications.length} due
                 </button>
@@ -833,14 +837,14 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => onNavigate('winners')}
-                  className="font-mono-tabular font-bold text-sky-300 hover:underline cursor-pointer"
+                  className="font-mono-tabular font-bold text-sky-300 hover:underline cursor-pointer shrink-0"
                 >
                   {metrics.pendingApprovals} pending
                 </button>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Last DB Backup</span>
-                <span className="font-mono-tabular text-slate-200">
+                <span className="text-slate-400 shrink-0">Last DB Backup</span>
+                <span className="font-mono-tabular text-slate-200 text-right break-words">
                   {summary?.lastBackup ? formatDateTime(summary.lastBackup.createdAt) : 'None yet'}
                 </span>
               </div>
@@ -852,7 +856,7 @@ export function DashboardView({
               type="button"
               disabled={creatingBackup}
               onClick={onCreateBackup}
-              className="mt-4 w-full rounded-lg py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
+              className="mt-4 w-full min-h-[40px] rounded-lg py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
             >
               {creatingBackup ? 'Creating Snapshot...' : 'Create Database Backup'}
             </button>
@@ -860,7 +864,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('schedule')}
-              className="mt-4 w-full rounded-lg py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer"
+              className="mt-4 w-full min-h-[40px] rounded-lg py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer"
             >
               Open Draw Schedule
             </button>
@@ -949,7 +953,7 @@ export function DrawsListView({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950/80 border border-slate-800 overflow-x-auto max-w-full">
           {DRAW_FILTER_TABS.map((tab) => {
             const count = countByStatus(tab.id);
@@ -958,7 +962,7 @@ export function DrawsListView({
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer ${
                   statusFilter === tab.id ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -979,22 +983,22 @@ export function DrawsListView({
           })}
         </div>
 
-        <div className="w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="relative flex-1 min-w-0 md:w-64">
+        <div className="w-full xl:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative flex-1 min-w-0 xl:w-64">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search title or code..."
-              className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+              className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
             />
           </div>
           {canCreate && (
             <button
               type="button"
               onClick={onCreateDraw}
-              className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0"
+              className="min-h-[40px] betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4" />
               New Draw
@@ -1020,7 +1024,7 @@ export function DrawsListView({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filtered.map((promo) => {
             const badge = STATUS_BADGES[promo.status];
             const isActive = promo.status === 'active';
@@ -1053,8 +1057,8 @@ export function DrawsListView({
                 </div>
 
                 <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div className="grid grid-cols-3 gap-2 text-[11px] sm:text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-2.5 sm:p-3">
-                    <div className="min-w-0">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] sm:text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-2.5 sm:p-3">
+                    <div className="min-w-0 col-span-2 sm:col-span-1">
                       <span className="text-slate-400 block">Selected Day</span>
                       <span className="text-amber-300 font-mono-tabular font-semibold break-words">
                         {formatDrawDateDisplay(
@@ -1085,7 +1089,7 @@ export function DrawsListView({
                         e.stopPropagation();
                         setRulesModalDraw(promo);
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
+                      className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>Official Rules</span>
@@ -1105,11 +1109,11 @@ export function DrawsListView({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
           <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto betlink-card rounded-2xl p-4 sm:p-6 space-y-4 my-auto">
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-mono-tabular text-sky-300">
                   {rulesModalDraw.campaignCode}
                 </p>
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-lg font-bold text-white break-words">
                   {rulesModalDraw.title} · Official Rules
                 </h3>
               </div>
@@ -1117,7 +1121,7 @@ export function DrawsListView({
                 type="button"
                 onClick={() => setRulesModalDraw(null)}
                 aria-label="Close rules dialog"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="shrink-0 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1129,7 +1133,7 @@ export function DrawsListView({
               <button
                 type="button"
                 onClick={() => setRulesModalDraw(null)}
-                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
               >
                 Close
               </button>
@@ -1164,11 +1168,11 @@ export function ScheduleView({
 
   return (
     <div className="space-y-6">
-      <section className="betlink-card rounded-2xl p-5">
+      <section className="betlink-card rounded-2xl p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4 mb-4">
-          <div className="flex items-center gap-2">
-            <BellRing className="w-5 h-5 text-amber-400" />
-            <div>
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <BellRing className="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+            <div className="min-w-0">
               <h3 className="font-display text-base font-bold text-white">
                 Four-Month Cycle Reminders & Approval Queue
               </h3>
@@ -1194,7 +1198,7 @@ export function ScheduleView({
                   key={note.id}
                   className="betlink-card-subtle rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
@@ -1213,10 +1217,10 @@ export function ScheduleView({
                         {note.sourceCampaignCode}
                       </span>
                     </div>
-                    <p className="text-sm font-semibold text-white mt-1.5">
+                    <p className="text-sm font-semibold text-white mt-1.5 break-words">
                       {note.sourceDrawTitle} → Next Cycle: {note.nextCycleLabel}
                     </p>
-                    <p className="text-xs font-mono-tabular text-slate-300 mt-0.5">
+                    <p className="text-xs font-mono-tabular text-slate-300 mt-0.5 break-words">
                       Projected Start: {formatDate(note.nextCycleStart)} · Close:{' '}
                       {formatDate(note.nextCycleClose)} · Draw: {formatDate(note.nextCycleDraw)}
                     </p>
@@ -1227,7 +1231,7 @@ export function ScheduleView({
                       <button
                         type="button"
                         onClick={() => onPreviewNextCycle(sourceDraw)}
-                        className="betlink-gold-btn px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[40px] betlink-gold-btn px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <CalendarCheck2 className="w-4 h-4" />
                         Preview & Approve
@@ -1237,7 +1241,7 @@ export function ScheduleView({
                         onClick={() => onDismissNotification(note.id)}
                         title="Dismiss reminder"
                         aria-label="Dismiss reminder"
-                        className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-slate-200 cursor-pointer"
+                        className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-slate-200 cursor-pointer"
                       >
                         <CircleX className="w-4 h-4" />
                       </button>
@@ -1250,9 +1254,9 @@ export function ScheduleView({
         )}
       </section>
 
-      <section className="betlink-card rounded-2xl p-5">
+      <section className="betlink-card rounded-2xl p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-4">
-          <CalendarClock className="w-5 h-5 text-sky-400" />
+          <CalendarClock className="w-5 h-5 text-sky-400 shrink-0" />
           <h3 className="font-display text-base font-bold text-white">
             Campaign Cycle Schedules ({draws.length})
           </h3>
@@ -1269,8 +1273,8 @@ export function ScheduleView({
                   key={draw.id}
                   className="betlink-card-subtle rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
                 >
-                  <div className="lg:col-span-4">
-                    <div className="flex items-center gap-2">
+                  <div className="lg:col-span-4 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono-tabular text-xs text-sky-300">
                         {draw.campaignCode}
                       </span>
@@ -1280,17 +1284,17 @@ export function ScheduleView({
                         {badge.label}
                       </span>
                     </div>
-                    <p className="text-sm font-semibold text-white mt-1">{draw.title}</p>
+                    <p className="text-sm font-semibold text-white mt-1 break-words">{draw.title}</p>
                     <p className="text-xs text-slate-400">
                       Every {draw.cycleMonths} months · Cycle #{draw.cycleIndex}
                     </p>
                   </div>
 
-                  <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
-                    <div className="rounded-lg bg-slate-950/75 border border-slate-800 p-2.5">
+                  <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs min-w-0">
+                    <div className="rounded-lg bg-slate-950/75 border border-slate-800 p-2.5 min-w-0">
                       <p className="text-[11px] text-slate-400">Current Window</p>
                       <p className="font-semibold text-white mt-0.5">{draw.cycleLabel}</p>
-                      <p className="font-mono-tabular text-[11px] text-slate-300 mt-0.5">
+                      <p className="font-mono-tabular text-[11px] text-slate-300 mt-0.5 break-words">
                         Draw:{' '}
                         {formatDrawDateDisplay(
                           draw.drawDate,
@@ -1299,12 +1303,12 @@ export function ScheduleView({
                         )}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-slate-950/75 border border-sky-500/25 p-2.5">
+                    <div className="rounded-lg bg-slate-950/75 border border-sky-500/25 p-2.5 min-w-0">
                       <p className="text-[11px] text-sky-300">Next Projected Cycle</p>
                       <p className="font-semibold text-white mt-0.5">
                         {draw.projectedNextCycle.cycleLabel}
                       </p>
-                      <p className="font-mono-tabular text-[11px] text-amber-300 mt-0.5">
+                      <p className="font-mono-tabular text-[11px] text-amber-300 mt-0.5 break-words">
                         Draw:{' '}
                         {formatDrawDateDisplay(
                           draw.projectedNextCycle.drawDate,
@@ -1318,14 +1322,14 @@ export function ScheduleView({
                   <div className="lg:col-span-3 flex lg:justify-end">
                     {draw.nextCycleDraw ? (
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-                        <CircleCheck className="w-4 h-4" />
+                        <CircleCheck className="w-4 h-4 shrink-0" />
                         Next Cycle Scheduled ({draw.nextCycleDraw.cycleLabel})
                       </span>
                     ) : isAdmin ? (
                       <button
                         type="button"
                         onClick={() => onPreviewNextCycle(draw)}
-                        className="betlink-blue-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                        className="w-full sm:w-auto min-h-[40px] betlink-blue-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
                       >
                         Preview & Approve Cycle {draw.cycleIndex + 1}
                       </button>
@@ -1578,7 +1582,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
               setConfirmDelete(false);
               setSuccessMsg(null);
             }}
-            className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400"
+            className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400"
           >
             {draws.map((draw) => (
               <option key={draw.id} value={draw.id}>
@@ -1588,7 +1592,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
           </select>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
           <div className="betlink-card-subtle rounded-xl px-2.5 sm:px-4 py-2.5 text-center">
             <p className="font-mono-tabular text-base sm:text-lg font-bold text-white">{summary.totalCount}</p>
             <p className="text-[11px] text-slate-400">Total Entrants</p>
@@ -1599,7 +1603,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
             </p>
             <p className="text-[11px] text-slate-400">Eligible</p>
           </div>
-          <div className="betlink-card-subtle rounded-xl px-2.5 sm:px-4 py-2.5 text-center">
+          <div className="min-[360px]:col-span-2 sm:col-span-1 betlink-card-subtle rounded-xl px-2.5 sm:px-4 py-2.5 text-center">
             <p className="font-mono-tabular text-base sm:text-lg font-bold text-amber-300">
               {summary.eligibleTickets}
             </p>
@@ -1638,12 +1642,12 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
         </div>
       )}
 
-      <div className="betlink-card rounded-2xl p-5 space-y-4">
+      <div className="betlink-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             {canEdit && !isLocked && (
               <>
-                <label className="betlink-gold-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer">
+                <label className="min-h-[40px] betlink-gold-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer">
                   <Upload className="w-4 h-4" />
                   <span>{importing ? 'Importing...' : 'Import CSV / Excel (.xlsx)'}</span>
                   <input
@@ -1658,7 +1662,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 <button
                   type="button"
                   onClick={() => setShowAddForm((prev) => !prev)}
-                  className="betlink-blue-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                  className="min-h-[40px] betlink-blue-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Add Entrant
@@ -1668,7 +1672,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                   type="button"
                   disabled={reevaluating}
                   onClick={handleReevaluateRules}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/35 text-xs font-semibold text-sky-300 cursor-pointer disabled:opacity-60"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/35 text-xs font-semibold text-sky-300 cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${reevaluating ? 'animate-spin' : ''}`} />
                   <span>{reevaluating ? 'Evaluating...' : 'Re-evaluate Rules'}</span>
@@ -1681,7 +1685,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
               onClick={() =>
                 downloadFile('/api/entrants/sample-template', 'drawmaster_entrants_template.csv')
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
               CSV Template
@@ -1695,7 +1699,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                   `draw_${selectedDrawId}_entrants.csv`
                 )
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
             >
               <Download className="w-4 h-4 text-sky-400" />
               Export CSV
@@ -1704,7 +1708,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
             {canBatchDelete &&
               selectedIds.length > 0 &&
               (confirmDelete ? (
-                <div className="inline-flex items-center gap-2 rounded-lg bg-red-950/80 border border-red-500/50 px-3 py-1.5 text-xs">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-lg bg-red-950/80 border border-red-500/50 px-3 py-1.5 text-xs">
                   <span className="font-semibold text-red-200">
                     Delete {selectedIds.length} entrant{selectedIds.length === 1 ? '' : 's'}?
                   </span>
@@ -1712,7 +1716,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                     type="button"
                     disabled={deleting}
                     onClick={handleBatchDelete}
-                    className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-bold cursor-pointer disabled:opacity-60"
+                    className="min-h-[36px] px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-bold cursor-pointer disabled:opacity-60"
                   >
                     {deleting ? 'Deleting...' : 'Confirm'}
                   </button>
@@ -1720,7 +1724,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                     type="button"
                     disabled={deleting}
                     onClick={() => setConfirmDelete(false)}
-                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer"
+                    className="min-h-[36px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -1729,7 +1733,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-950/75 hover:bg-red-900/80 border border-red-500/45 text-xs font-semibold text-red-200 cursor-pointer"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-950/75 hover:bg-red-900/80 border border-red-500/45 text-xs font-semibold text-red-200 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-red-400" />
                   <span>Delete Selected ({selectedIds.length})</span>
@@ -1741,7 +1745,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
             <select
               value={eligibleFilter}
               onChange={(e) => setEligibleFilter(e.target.value as 'all' | 'true' | 'false')}
-              className="w-full sm:w-auto rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
+              className="w-full sm:w-auto min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
             >
               <option value="all">All Entrants</option>
               <option value="true">Eligible Only</option>
@@ -1754,7 +1758,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search ref or name..."
-                className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 pl-8 pr-3 py-2 text-xs text-white"
+                className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 pl-8 pr-3 py-2 text-xs text-white"
               />
             </div>
           </div>
@@ -1763,7 +1767,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
         {showAddForm && canEdit && !isLocked && (
           <form
             onSubmit={handleAddEntrant}
-            className="rounded-xl bg-slate-950/80 border border-sky-500/30 p-4 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end"
+            className="rounded-xl bg-slate-950/80 border border-sky-500/30 p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end"
           >
             <div>
               <label className="block text-[11px] text-slate-400 mb-1">Ticket / Ref ID</label>
@@ -1773,10 +1777,10 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 value={extRef}
                 onChange={(e) => setExtRef(e.target.value)}
                 placeholder="TKT-9001"
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
               />
             </div>
-            <div className="sm:col-span-2">
+            <div className="xl:col-span-2">
               <label className="block text-[11px] text-slate-400 mb-1">Full Name</label>
               <input
                 type="text"
@@ -1784,7 +1788,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Entrant full name"
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
               />
             </div>
             <div>
@@ -1794,7 +1798,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="optional@email.com"
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
               />
             </div>
             <div>
@@ -1804,13 +1808,13 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 min={1}
                 value={tickets}
                 onChange={(e) => setTickets(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono-tabular"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono-tabular"
               />
             </div>
             <button
               type="submit"
               disabled={savingEntrant}
-              className="betlink-gold-btn px-3 py-1.5 rounded text-xs font-bold cursor-pointer"
+              className="sm:col-span-2 xl:col-span-1 min-h-[40px] betlink-gold-btn px-3 py-1.5 rounded text-xs font-bold cursor-pointer"
             >
               {savingEntrant ? 'Saving...' : 'Save Entrant'}
             </button>
@@ -1905,7 +1909,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                         <button
                           type="button"
                           onClick={() => handleToggleEligibility(entry)}
-                          className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 cursor-pointer shrink-0"
+                          className="min-h-[38px] px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 cursor-pointer shrink-0"
                         >
                           {entry.eligible ? 'Exclude' : 'Restore'}
                         </button>
@@ -2021,7 +2025,7 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
       </div>
 
       {batches.length > 0 && (
-        <div className="betlink-card rounded-2xl p-5">
+        <div className="betlink-card rounded-2xl p-4 sm:p-5">
           <h3 className="font-display text-sm font-bold text-white mb-3">
             Import Batches ({batches.length})
           </h3>
@@ -2031,13 +2035,13 @@ export function EntrantsView({ draws, userRole, onRefreshDashboard }: EntrantsVi
                 key={batch.id}
                 className="betlink-card-subtle rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
               >
-                <div>
-                  <span className="font-semibold text-white">{batch.filename}</span>
+                <div className="min-w-0 break-words">
+                  <span className="font-semibold text-white break-all">{batch.filename}</span>
                   <span className="text-slate-400 ml-2">
                     ({batch.fileType.toUpperCase()}) · Imported by {batch.importedByEmail || 'Admin'}
                   </span>
                 </div>
-                <div className="font-mono-tabular text-slate-300">
+                <div className="font-mono-tabular text-slate-300 shrink-0">
                   {batch.importedRows}/{batch.totalRows} imported ({batch.skippedRows} skipped) ·{' '}
                   {formatDateTime(batch.createdAt)}
                 </div>
@@ -2176,11 +2180,11 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
   return (
     <div className="space-y-6">
       {canSelect && (
-        <section className="betlink-card rounded-2xl p-5">
+        <section className="betlink-card rounded-2xl p-4 sm:p-5">
           <div className="flex items-start justify-between gap-4 mb-4">
-            <div>
+            <div className="min-w-0">
               <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+                <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>Auditable Winner Selection Console</span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -2205,7 +2209,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                 <select
                   value={selectedDrawId}
                   onChange={(e) => setSelectedDrawId(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
                 >
                   {selectableDraws.map((draw) => (
                     <option key={draw.id} value={draw.id}>
@@ -2223,7 +2227,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                 <select
                   value={selectedPrizeId}
                   onChange={(e) => setSelectedPrizeId(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
                 >
                   {(selectedDraw?.prizes || []).map((prize) => (
                     <option key={prize.id} value={prize.id}>
@@ -2238,7 +2242,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                   type="button"
                   disabled={selecting || !selectedPrizeId || (selectedDraw?.eligibleEntrants ?? 0) === 0}
                   onClick={handleRunFairDraw}
-                  className="w-full betlink-gold-btn py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[40px] betlink-gold-btn py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <Trophy className="w-4 h-4" />
                   <span>{selecting ? 'Selecting...' : 'Run Fair Draw'}</span>
@@ -2268,7 +2272,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
           )}
 
           {successMsg && (
-            <div className="mt-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 px-4 py-3 text-xs text-emerald-200">
+            <div className="mt-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 px-4 py-3 text-xs text-emerald-200 break-words">
               {successMsg}
             </div>
           )}
@@ -2284,10 +2288,10 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
         </div>
       )}
 
-      <section className="betlink-card rounded-2xl p-5">
+      <section className="betlink-card rounded-2xl p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-4">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="w-5 h-5 text-amber-400" />
+            <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
             <h3 className="font-display text-base font-bold text-white">
               Pending Finalization ({pendingWinners.length})
             </h3>
@@ -2310,7 +2314,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
             {pendingWinners.map((winner) => (
               <div key={winner.id} className="betlink-card-subtle rounded-xl p-4 space-y-3">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2 py-0.5 rounded bg-amber-950/90 border border-amber-500/45 text-amber-300 text-[11px] font-semibold">
                         Pending Finalization
@@ -2318,15 +2322,15 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                       <span className="font-mono-tabular text-xs text-sky-300">
                         {winner.campaignCode}
                       </span>
-                      <span className="text-xs text-slate-400">· {winner.drawTitle}</span>
+                      <span className="text-xs text-slate-400 break-words">· {winner.drawTitle}</span>
                     </div>
-                    <p className="text-base font-bold text-white mt-1.5">
+                    <p className="text-base font-bold text-white mt-1.5 break-words">
                       {winner.entrantName}{' '}
                       <span className="font-mono-tabular text-xs text-slate-400">
                         ({winner.entrantRef})
                       </span>
                     </p>
-                    <p className="text-xs text-amber-300 font-semibold">
+                    <p className="text-xs text-amber-300 font-semibold break-words">
                       Prize: {winner.prizeTitle} · {winner.prizeValue}
                     </p>
                   </div>
@@ -2336,7 +2340,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                       <button
                         type="button"
                         onClick={() => handleFinalizeWinner(winner.id)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer"
                       >
                         <CircleCheck className="w-4 h-4" />
                         Finalize Winner
@@ -2344,7 +2348,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                       <button
                         type="button"
                         onClick={() => handleExportCertificate(winner)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-sky-300 cursor-pointer"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-sky-300 cursor-pointer"
                       >
                         <FileDown className="w-4 h-4" />
                         Certificate PDF
@@ -2354,7 +2358,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                         onClick={() =>
                           setRejectingId(rejectingId === winner.id ? null : winner.id)
                         }
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-900/70 hover:bg-red-800 border border-red-500/40 text-xs font-semibold text-red-100 cursor-pointer"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-900/70 hover:bg-red-800 border border-red-500/40 text-xs font-semibold text-red-100 cursor-pointer"
                       >
                         <CircleX className="w-4 h-4" />
                         Reject
@@ -2386,12 +2390,12 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                       value={rejectReason}
                       onChange={(e) => setRejectReason(e.target.value)}
                       placeholder="Enter mandatory audit reason for rejecting this provisional winner..."
-                      className="flex-1 rounded-lg bg-slate-950 border border-red-500/40 px-3 py-2 text-xs text-white"
+                      className="flex-1 min-h-[40px] rounded-lg bg-slate-950 border border-red-500/40 px-3 py-2 text-xs text-white"
                     />
                     <button
                       type="button"
                       onClick={() => handleRejectWinner(winner.id)}
-                      className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white cursor-pointer"
+                      className="min-h-[40px] px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white cursor-pointer"
                     >
                       Confirm Rejection
                     </button>
@@ -2403,9 +2407,9 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
         )}
       </section>
 
-      <section className="betlink-card rounded-2xl p-5">
+      <section className="betlink-card rounded-2xl p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-4">
-          <ShieldCheck className="w-5 h-5 text-emerald-400" />
+          <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
           <h3 className="font-display text-base font-bold text-white">
             Finalized Winners Ledger ({approvedWinners.length})
           </h3>
@@ -2425,8 +2429,8 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-semibold text-white">{winner.entrantName}</p>
-                      <p className="font-mono-tabular text-[11px] text-sky-300">
+                      <p className="font-semibold text-white break-words">{winner.entrantName}</p>
+                      <p className="font-mono-tabular text-[11px] text-sky-300 break-words">
                         {winner.entrantRef}
                       </p>
                     </div>
@@ -2435,7 +2439,7 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                     </span>
                   </div>
 
-                  <p className="text-slate-200">
+                  <p className="text-slate-200 break-words">
                     {winner.drawTitle}{' '}
                     <span className="font-mono-tabular text-slate-400">
                       ({winner.campaignCode})
@@ -2459,14 +2463,14 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
-                    <span className="font-mono-tabular text-[11px] text-emerald-300">
+                    <span className="font-mono-tabular text-[11px] text-emerald-300 break-all">
                       Receipt: {winner.auditReceiptHash.slice(0, 18)}…
                     </span>
                     {isAdmin && (
                       <button
                         type="button"
                         onClick={() => handleExportCertificate(winner)}
-                        className="betlink-blue-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                        className="min-h-[38px] betlink-blue-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
                       >
                         <FileDown className="w-3.5 h-3.5" />
                         Export PDF
@@ -2551,11 +2555,11 @@ export function WinnersView({ draws, userRole, onRefreshDashboard }: WinnersView
                   key={winner.id}
                   className="flex flex-wrap justify-between gap-2 bg-slate-950/60 px-3 py-2 rounded"
                 >
-                  <span>
+                  <span className="min-w-0 break-words">
                     {winner.entrantName} ({winner.entrantRef}) · {winner.drawTitle} ·{' '}
                     {winner.prizeTitle}
                   </span>
-                  <span className="text-red-300">Reason: {winner.rejectionReason}</span>
+                  <span className="text-red-300 break-words">Reason: {winner.rejectionReason}</span>
                 </div>
               ))}
             </div>
@@ -2719,29 +2723,29 @@ export function CustomersView() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="betlink-card rounded-2xl p-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 min-w-0">
           <p className="text-xs text-slate-400">Total Registered Customers</p>
-          <p className="font-display text-2xl font-extrabold text-white font-mono-tabular mt-1">
+          <p className="font-display text-xl sm:text-2xl font-extrabold text-white font-mono-tabular mt-1">
             {customers.length}
           </p>
         </div>
-        <div className="betlink-card rounded-2xl p-4">
+        <div className="betlink-card rounded-2xl p-3.5 sm:p-4 min-w-0">
           <p className="text-xs text-slate-400">KYC Verified Accounts</p>
-          <p className="font-display text-2xl font-extrabold text-emerald-300 font-mono-tabular mt-1">
+          <p className="font-display text-xl sm:text-2xl font-extrabold text-emerald-300 font-mono-tabular mt-1">
             {kycCount}
           </p>
         </div>
-        <div className="betlink-card rounded-2xl p-4">
+        <div className="min-[360px]:col-span-2 sm:col-span-1 betlink-card rounded-2xl p-3.5 sm:p-4 min-w-0">
           <p className="text-xs text-slate-400">Active Standing</p>
-          <p className="font-display text-2xl font-extrabold text-sky-300 font-mono-tabular mt-1">
+          <p className="font-display text-xl sm:text-2xl font-extrabold text-sky-300 font-mono-tabular mt-1">
             {activeCount} / {customers.length}
           </p>
         </div>
       </div>
 
-      <div className="betlink-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <form onSubmit={handleFilter} className="flex items-center gap-2 w-full sm:flex-1 sm:max-w-md min-w-0">
+      <div className="betlink-card rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <form onSubmit={handleFilter} className="flex items-center gap-2 w-full xl:flex-1 xl:max-w-md min-w-0">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -2749,12 +2753,12 @@ export function CustomersView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, email, ID number, or BLC code..."
-              className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+              className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
             />
           </div>
           <button
             type="submit"
-            className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer shrink-0"
+            className="min-h-[40px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer shrink-0"
           >
             Filter
           </button>
@@ -2764,13 +2768,13 @@ export function CustomersView() {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-sky-400" />
             <span>Export CSV</span>
           </button>
 
-          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer">
+          <label className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer">
             <Upload className="w-3.5 h-3.5 text-emerald-400" />
             <span>{importing ? 'Importing...' : 'Import CSV'}</span>
             <input
@@ -2785,7 +2789,7 @@ export function CustomersView() {
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="betlink-gold-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer"
+            className="min-h-[40px] betlink-gold-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Customer</span>
@@ -2863,7 +2867,7 @@ export function CustomersView() {
                           kycVerified: !customer.kycVerified,
                         })
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1 px-3 py-2 rounded bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
                     >
                       <CircleCheck className="w-3.5 h-3.5 text-emerald-400" />
                       <span>{customer.kycVerified ? 'Unverify' : 'Verify KYC'}</span>
@@ -2875,7 +2879,7 @@ export function CustomersView() {
                           status: customer.status === 'active' ? 'suspended' : 'active',
                         })
                       }
-                      className={`flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded text-xs font-medium cursor-pointer ${
+                      className={`flex-1 min-h-[40px] inline-flex items-center justify-center gap-1 px-3 py-2 rounded text-xs font-medium cursor-pointer ${
                         customer.status === 'active'
                           ? 'bg-red-950/60 hover:bg-red-900/70 text-red-200 border border-red-500/30'
                           : 'bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 border border-emerald-500/30'
@@ -2947,7 +2951,7 @@ export function CustomersView() {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
@@ -2991,16 +2995,16 @@ export function CustomersView() {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
           <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto betlink-card rounded-2xl p-4 sm:p-6 space-y-4 my-auto">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center gap-2 text-white">
-                <UserPlus className="w-5 h-5 text-amber-400" />
-                <h3 className="font-display text-lg font-bold">Add Customer Account</h3>
+            <div className="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2 text-white min-w-0">
+                <UserPlus className="w-5 h-5 text-amber-400 shrink-0" />
+                <h3 className="font-display text-lg font-bold truncate">Add Customer Account</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 aria-label="Close modal"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                className="shrink-0 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3014,7 +3018,7 @@ export function CustomersView() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
                 />
               </div>
               <div>
@@ -3024,20 +3028,20 @@ export function CustomersView() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-medium text-slate-300 mb-1">Phone</label>
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
+                    className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-medium text-slate-300 mb-1">
                     Date of Birth (18+)
                   </label>
@@ -3045,7 +3049,7 @@ export function CustomersView() {
                     type="date"
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
-                    className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white font-mono-tabular"
+                    className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white font-mono-tabular"
                   />
                 </div>
               </div>
@@ -3057,7 +3061,7 @@ export function CustomersView() {
                   value={idNumber}
                   onChange={(e) => setIdNumber(e.target.value)}
                   placeholder="National ID or Passport number"
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white font-mono-tabular placeholder:text-slate-500"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white font-mono-tabular placeholder:text-slate-500"
                 />
               </div>
               <div>
@@ -3070,7 +3074,7 @@ export function CustomersView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Leave blank for CRM-only record"
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white"
                 />
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
@@ -3083,18 +3087,18 @@ export function CustomersView() {
                 <span>Mark KYC Verified upon creation</span>
               </label>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                  className="min-h-[40px] betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {creating ? 'Creating...' : 'Create Customer'}
                 </button>
@@ -3160,10 +3164,10 @@ export function ReportsView({ userRole }: ReportsViewProps) {
         </div>
       )}
 
-      <div className="betlink-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <ChartColumn className="w-5 h-5 text-sky-400" />
-          <div>
+      <div className="betlink-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+          <ChartColumn className="w-5 h-5 text-sky-400 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="min-w-0">
             <h2 className="font-display text-base font-bold text-white">
               Operational & Regulatory Compliance Reporting
             </h2>
@@ -3179,7 +3183,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
             type="button"
             onClick={loadReports}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -3190,7 +3194,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                 type="button"
                 disabled={exporting !== null}
                 onClick={() => handleExport('csv')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
                 <span>{exporting === 'csv' ? 'Exporting...' : 'Export CSV'}</span>
@@ -3199,7 +3203,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                 type="button"
                 disabled={exporting !== null}
                 onClick={() => handleExport('pdf')}
-                className="betlink-gold-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                className="min-h-[40px] betlink-gold-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>{exporting === 'pdf' ? 'Building PDF...' : 'Export Compliance PDF'}</span>
@@ -3217,8 +3221,8 @@ export function ReportsView({ userRole }: ReportsViewProps) {
       ) : (
         summary && (
           <>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div className="betlink-card rounded-2xl p-3.5 sm:p-4">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="betlink-card rounded-2xl p-3.5 sm:p-4 min-w-0">
                 <p className="text-xs text-slate-400">Total Campaigns</p>
                 <p className="font-display text-xl sm:text-2xl font-extrabold text-white font-mono-tabular mt-1">
                   {summary.totals.totalDraws}
@@ -3227,7 +3231,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                   {summary.totals.activeDraws} active · {summary.totals.archivedDraws} archived
                 </p>
               </div>
-              <div className="betlink-card rounded-2xl p-3.5 sm:p-4">
+              <div className="betlink-card rounded-2xl p-3.5 sm:p-4 min-w-0">
                 <p className="text-xs text-slate-400">Customers (KYC Verified)</p>
                 <p className="font-display text-xl sm:text-2xl font-extrabold text-sky-300 font-mono-tabular mt-1">
                   {summary.totals.totalCustomers}
@@ -3236,7 +3240,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                   {summary.totals.verifiedCustomers} KYC verified
                 </p>
               </div>
-              <div className="betlink-card rounded-2xl p-3.5 sm:p-4">
+              <div className="betlink-card rounded-2xl p-3.5 sm:p-4 min-w-0">
                 <p className="text-xs text-slate-400">Eligible Entrants / Tickets</p>
                 <p className="font-display text-xl sm:text-2xl font-extrabold text-white font-mono-tabular mt-1">
                   {summary.totals.eligibleEntrants}
@@ -3245,7 +3249,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                   {summary.totals.eligibleTickets} weighted tickets
                 </p>
               </div>
-              <div className="betlink-card rounded-2xl p-3.5 sm:p-4">
+              <div className="betlink-card rounded-2xl p-3.5 sm:p-4 min-w-0">
                 <p className="text-xs text-slate-400">Finalized Winners</p>
                 <p className="font-display text-xl sm:text-2xl font-extrabold text-amber-300 font-mono-tabular mt-1">
                   {summary.totals.finalizedWinners}
@@ -3257,7 +3261,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <section className="betlink-card rounded-2xl overflow-hidden">
+              <section className="betlink-card rounded-2xl overflow-hidden min-w-0">
                 <div className="px-4 sm:px-5 py-3.5 border-b border-slate-800">
                   <h3 className="font-display text-sm font-bold text-white">
                     Breakdown by Campaign Type
@@ -3271,12 +3275,12 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                       {summary.byDrawType.map((row) => (
                         <div key={row.drawType} className="p-3.5 space-y-2 text-xs">
                           <p className="font-semibold text-white">{row.drawType}</p>
-                          <div className="grid grid-cols-4 gap-2 font-mono-tabular text-[11px]">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular text-[11px]">
                             <div>
                               <span className="text-slate-400 block font-sans">Draws</span>
                               <span className="text-slate-200 font-semibold">{row.drawCount}</span>
                             </div>
-                            <div>
+                            <div className="text-right sm:text-left">
                               <span className="text-slate-400 block font-sans">Entrants</span>
                               <span className="text-slate-200 font-semibold">{row.totalEntrants}</span>
                             </div>
@@ -3331,7 +3335,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                 )}
               </section>
 
-              <section className="betlink-card rounded-2xl overflow-hidden">
+              <section className="betlink-card rounded-2xl overflow-hidden min-w-0">
                 <div className="px-4 sm:px-5 py-3.5 border-b border-slate-800">
                   <h3 className="font-display text-sm font-bold text-white">
                     Four-Month Cycle Performance
@@ -3345,16 +3349,16 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                       {summary.byCycle.map((row) => (
                         <div key={row.cycleLabel} className="p-3.5 space-y-2 text-xs">
                           <p className="font-semibold text-white">{row.cycleLabel}</p>
-                          <div className="grid grid-cols-3 gap-2 font-mono-tabular text-[11px]">
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono-tabular text-[11px]">
                             <div>
                               <span className="text-slate-400 block font-sans">Draws</span>
                               <span className="text-slate-200 font-semibold">{row.drawCount}</span>
                             </div>
-                            <div>
+                            <div className="text-right sm:text-left">
                               <span className="text-slate-400 block font-sans">Entrants</span>
                               <span className="text-slate-200 font-semibold">{row.totalEntrants}</span>
                             </div>
-                            <div className="text-right">
+                            <div className="col-span-2 sm:col-span-1 sm:text-right">
                               <span className="text-slate-400 block font-sans">Eligible Tickets</span>
                               <span className="text-sky-300 font-semibold">{row.eligibleTickets}</span>
                             </div>
@@ -3415,7 +3419,7 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                       <div key={w.auditReceiptHash} className="p-3.5 space-y-1.5 text-xs">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-semibold text-white">{w.drawTitle}</p>
+                            <p className="font-semibold text-white break-words">{w.drawTitle}</p>
                             <p className="font-mono-tabular text-[11px] text-slate-400">
                               {w.campaignCode}
                             </p>
@@ -3424,14 +3428,14 @@ export function ReportsView({ userRole }: ReportsViewProps) {
                             {w.prizeValue}
                           </span>
                         </div>
-                        <p className="text-slate-200">
+                        <p className="text-slate-200 break-words">
                           {w.winnerName}{' '}
                           <span className="font-mono-tabular text-slate-400">({w.entrantRef})</span>{' '}
                           · {w.prizeTitle}
                         </p>
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tabular">
                           <span className="text-slate-300">{formatDateTime(w.approvedAt)}</span>
-                          <span className="text-sky-300">{w.auditReceiptHash.slice(0, 16)}…</span>
+                          <span className="text-sky-300 break-all">{w.auditReceiptHash.slice(0, 16)}…</span>
                         </div>
                       </div>
                     ))}
@@ -3517,10 +3521,10 @@ export function HistoryView({ userRole, onTransition }: HistoryViewProps) {
 
   return (
     <div className="space-y-5">
-      <div className="betlink-card rounded-2xl p-5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <History className="w-5 h-5 text-sky-400" />
-          <div>
+      <div className="betlink-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <History className="w-5 h-5 text-sky-400 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="min-w-0">
             <h3 className="font-display text-base font-bold text-white">
               Permanent Draw History & Archive
             </h3>
@@ -3555,9 +3559,9 @@ export function HistoryView({ userRole, onTransition }: HistoryViewProps) {
           {history.map((item) => {
             const badge = STATUS_BADGES[item.status];
             return (
-              <div key={item.id} className="betlink-card rounded-2xl p-5 space-y-4">
+              <div key={item.id} className="betlink-card rounded-2xl p-4 sm:p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono-tabular text-xs font-semibold text-sky-300">
                         {item.campaignCode}
@@ -3571,7 +3575,7 @@ export function HistoryView({ userRole, onTransition }: HistoryViewProps) {
                         · Cycle {item.cycleIndex} ({item.cycleLabel})
                       </span>
                     </div>
-                    <h4 className="font-display text-lg font-bold text-white mt-1">
+                    <h4 className="font-display text-lg font-bold text-white mt-1 break-words">
                       {item.title}
                     </h4>
                   </div>
@@ -3592,7 +3596,7 @@ export function HistoryView({ userRole, onTransition }: HistoryViewProps) {
                           await onTransition(item.id, 'archive');
                           await loadHistory();
                         }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white cursor-pointer"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white cursor-pointer"
                       >
                         <Archive className="w-4 h-4" />
                         Archive
@@ -3608,20 +3612,20 @@ export function HistoryView({ userRole, onTransition }: HistoryViewProps) {
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {item.approvedWinners.map((winner) => (
-                      <div key={winner.id} className="betlink-card-subtle rounded-xl p-3.5">
+                      <div key={winner.id} className="betlink-card-subtle rounded-xl p-3.5 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-white">{winner.winnerName}</span>
-                          <span className="font-mono-tabular text-sm font-extrabold text-amber-300">
+                          <span className="text-sm font-bold text-white break-words">{winner.winnerName}</span>
+                          <span className="font-mono-tabular text-sm font-extrabold text-amber-300 shrink-0">
                             {winner.prizeValue}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-300 mt-0.5">
+                        <p className="text-xs text-slate-300 mt-0.5 break-words">
                           {winner.prizeTitle} · Ref:{' '}
                           <span className="font-mono-tabular">{winner.entrantRef}</span>
                         </p>
                         <div className="mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono-tabular">
                           <span className="inline-flex items-center gap-1 text-emerald-300">
-                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                             Finalized {formatDateTime(winner.approvedAt)}
                           </span>
                           <div className="flex items-center gap-2">
@@ -3640,7 +3644,7 @@ export function HistoryView({ userRole, onTransition }: HistoryViewProps) {
                                     `selection_certificate_${item.campaignCode}_${winner.id.slice(0, 8)}.pdf`
                                   )
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-700/80 hover:bg-sky-600 text-white font-sans font-semibold cursor-pointer"
+                                className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-700/80 hover:bg-sky-600 text-white font-sans font-semibold cursor-pointer"
                               >
                                 <FileDown className="w-3 h-3" />
                                 PDF
@@ -3690,10 +3694,10 @@ export function AuditLogsView() {
 
   return (
     <div className="space-y-5">
-      <div className="betlink-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <FileText className="w-5 h-5 text-sky-400" />
-          <div>
+      <div className="betlink-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <FileText className="w-5 h-5 text-sky-400 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="min-w-0">
             <h3 className="font-display text-base font-bold text-white">Immutable Audit Trail</h3>
             <p className="text-xs text-slate-400">
               Every authentication event, draw transition, entrant import, winner selection,
@@ -3705,7 +3709,7 @@ export function AuditLogsView() {
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="w-full sm:w-auto max-w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
+            className="w-full sm:w-auto max-w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white"
           >
             <option value="all">All Actions</option>
             {actions.map((act) => (
@@ -3717,7 +3721,7 @@ export function AuditLogsView() {
           <button
             type="button"
             onClick={() => downloadFile('/api/audit-logs/export', 'drawmaster_audit_logs.csv')}
-            className="betlink-blue-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0"
+            className="min-h-[40px] betlink-blue-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0"
           >
             <Download className="w-4 h-4" />
             Export CSV
@@ -3986,9 +3990,9 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
         </div>
       )}
 
-      <section className="betlink-card rounded-2xl p-5">
+      <section className="betlink-card rounded-2xl p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-4">
-          <ShieldCheck className="w-5 h-5 text-sky-400" />
+          <ShieldCheck className="w-5 h-5 text-sky-400 shrink-0" />
           <h3 className="font-display text-base font-bold text-white">
             Approval Governance & Cycle Reminders
           </h3>
@@ -4025,7 +4029,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                 disabled={!isAdmin}
                 value={cycleReminderDays}
                 onChange={(e) => setCycleReminderDays(Math.max(1, Number(e.target.value) || 14))}
-                className="w-full sm:w-32 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white font-mono-tabular"
+                className="w-full sm:w-32 min-h-[40px] rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white font-mono-tabular"
               />
               <p className="text-xs text-slate-400 mt-1">
                 Notify administrators this many days before a four-month cycle draw date.
@@ -4037,7 +4041,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
             <button
               type="submit"
               disabled={savingSettings}
-              className="betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+              className="min-h-[40px] betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
             >
               {savingSettings ? 'Saving...' : 'Save Preferences'}
             </button>
@@ -4065,11 +4069,11 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                 type="button"
                 disabled={creatingBackup}
                 onClick={handleCreateBackup}
-                className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                className="min-h-[40px] betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
               >
                 {creatingBackup ? 'Creating Backup...' : 'Create Backup Now'}
               </button>
-              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer">
+              <label className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer">
                 <Upload className="w-4 h-4 text-sky-400" />
                 <span>{restoring ? 'Restoring...' : 'Restore from backup'}</span>
                 <input
@@ -4113,7 +4117,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                         onClick={() =>
                           downloadFile(`/api/backups/${bak.id}/download`, bak.filename)
                         }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold cursor-pointer"
+                        className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download
@@ -4189,7 +4193,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
 
           <form
             onSubmit={handleCreateUser}
-            className="rounded-xl bg-slate-950/75 border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+            className="rounded-xl bg-slate-950/75 border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 items-end"
           >
             <div>
               <label className="block text-[11px] text-slate-400 mb-1">Full Name</label>
@@ -4199,7 +4203,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Jane Doe"
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
               />
             </div>
             <div>
@@ -4210,7 +4214,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 placeholder="manager@drawmaster.local"
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
               />
             </div>
             <div>
@@ -4222,7 +4226,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Min 8 characters"
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
               />
             </div>
             <div>
@@ -4232,7 +4236,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                 onChange={(e) =>
                   setNewRole(e.target.value as 'sadmin' | 'admin' | 'editor' | 'viewer')
                 }
-                className="w-full rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                className="w-full min-h-[38px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
               >
                 {isSAdmin && <option value="sadmin">SAdmin</option>}
                 <option value="admin">Admin</option>
@@ -4243,7 +4247,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
             <button
               type="submit"
               disabled={creatingUser}
-              className="betlink-blue-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold cursor-pointer"
+              className="sm:col-span-2 xl:col-span-1 min-h-[40px] betlink-blue-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
               {creatingUser ? 'Adding...' : 'Add User'}
@@ -4252,11 +4256,11 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
 
           {issuedResetInfo && (
             <div className="rounded-xl bg-amber-950/60 border border-amber-400/40 p-3.5 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-semibold text-amber-300">
+              <div className="min-w-0">
+                <p className="font-semibold text-amber-300 break-all">
                   One-time reset token issued for {issuedResetInfo.email}
                 </p>
-                <p className="mt-1">
+                <p className="mt-1 break-all">
                   Token:{' '}
                   <strong className="font-mono-tabular text-sm text-white select-all">
                     {issuedResetInfo.token}
@@ -4267,7 +4271,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
               <button
                 type="button"
                 onClick={() => setIssuedResetInfo(null)}
-                className="px-2.5 py-1 rounded bg-slate-900 text-slate-200 hover:text-white cursor-pointer"
+                className="min-h-[36px] px-2.5 py-1 rounded bg-slate-900 text-slate-200 hover:text-white cursor-pointer"
               >
                 Dismiss
               </button>
@@ -4282,7 +4286,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-semibold text-white">{user.fullName}</p>
+                    <p className="font-semibold text-white break-words">{user.fullName}</p>
                     <p className="text-slate-300 break-all">{user.email}</p>
                   </div>
                   <span
@@ -4306,7 +4310,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                         e.target.value as 'sadmin' | 'admin' | 'editor' | 'viewer'
                       )
                     }
-                    className="rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white disabled:opacity-60"
+                    className="min-h-[40px] rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white disabled:opacity-60"
                   >
                     {(isSAdmin || user.role === 'sadmin') && (
                       <option value="sadmin">SAdmin</option>
@@ -4320,7 +4324,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                     <button
                       type="button"
                       onClick={() => handleIssueResetToken(user)}
-                      className="px-2.5 py-1.5 rounded bg-sky-950 hover:bg-sky-900 border border-sky-500/30 text-sky-200 font-semibold cursor-pointer"
+                      className="min-h-[40px] px-2.5 py-1.5 rounded bg-sky-950 hover:bg-sky-900 border border-sky-500/30 text-sky-200 font-semibold cursor-pointer"
                     >
                       Reset Token
                     </button>
@@ -4330,7 +4334,7 @@ export function SettingsView({ currentUser, onRefreshDashboard }: SettingsViewPr
                     <button
                       type="button"
                       onClick={() => handleToggleActive(user)}
-                      className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer"
+                      className="min-h-[40px] px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer"
                     >
                       {user.isActive ? 'Deactivate' : 'Reactivate'}
                     </button>

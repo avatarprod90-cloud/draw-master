@@ -315,9 +315,9 @@ export function CreateEditDrawModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
       <div className="w-full max-w-3xl max-h-[92dvh] overflow-y-auto betlink-card rounded-2xl p-4 sm:p-6 my-auto">
-        <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-800">
-          <div>
-            <h2 className="font-display text-xl font-bold text-white">
+        <div className="flex items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div className="min-w-0">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white break-words">
               {isEdit ? `Edit Draw · ${existingDraw.campaignCode}` : 'Create Promotional Draw'}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -328,7 +328,7 @@ export function CreateEditDrawModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer"
+            className="shrink-0 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -417,19 +417,19 @@ export function CreateEditDrawModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+            <div className="min-w-0">
               <label className="block text-xs font-medium text-slate-300 mb-1.5">Start Date</label>
               <input
                 type="date"
                 required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white font-mono-tabular focus:outline-none focus:border-sky-400"
+                className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white font-mono-tabular focus:outline-none focus:border-sky-400"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
                 Closing Date
               </label>
@@ -438,11 +438,11 @@ export function CreateEditDrawModal({
                 required
                 value={closeDate}
                 onChange={(e) => setCloseDate(e.target.value)}
-                className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white font-mono-tabular focus:outline-none focus:border-sky-400"
+                className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white font-mono-tabular focus:outline-none focus:border-sky-400"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                 <label className="block text-xs font-medium text-slate-300 whitespace-nowrap">
                   Draw Date
@@ -456,7 +456,7 @@ export function CreateEditDrawModal({
                     type="button"
                     onClick={() => setDrawScheduleMode('selected_day')}
                     aria-pressed={drawScheduleMode === 'selected_day'}
-                    className={`px-2 py-0.5 rounded font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[30px] px-2 py-0.5 rounded font-semibold transition-colors cursor-pointer ${
                       drawScheduleMode === 'selected_day'
                         ? 'bg-sky-600 text-white'
                         : 'text-slate-400 hover:text-white'
@@ -468,7 +468,7 @@ export function CreateEditDrawModal({
                     type="button"
                     onClick={() => setDrawScheduleMode('every_day')}
                     aria-pressed={drawScheduleMode === 'every_day'}
-                    className={`px-2 py-0.5 rounded font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[30px] px-2 py-0.5 rounded font-semibold transition-colors cursor-pointer ${
                       drawScheduleMode === 'every_day'
                         ? 'bg-amber-400 text-slate-950'
                         : 'text-slate-400 hover:text-white'
@@ -485,7 +485,7 @@ export function CreateEditDrawModal({
                   required
                   value={drawDate}
                   onChange={(e) => setDrawDate(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white font-mono-tabular focus:outline-none focus:border-sky-400"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3.5 py-2 text-sm text-white font-mono-tabular focus:outline-none focus:border-sky-400"
                 />
               ) : (
                 <div className="space-y-1.5">
@@ -504,7 +504,7 @@ export function CreateEditDrawModal({
                           aria-pressed={isSelected}
                           aria-label={`${item.fullName} (${isSelected ? 'selected' : 'unselected'})`}
                           title={item.fullName}
-                          className={`aspect-square w-full max-w-9 mx-auto rounded-full flex items-center justify-center text-[11px] font-bold transition-colors cursor-pointer ${
+                          className={`aspect-square w-full max-w-9 min-h-[36px] mx-auto rounded-full flex items-center justify-center text-[11px] font-bold transition-colors cursor-pointer ${
                             isSelected
                               ? 'border-2 border-sky-400 bg-sky-500/20 text-white'
                               : 'border border-slate-700 bg-slate-950/70 text-slate-500 hover:border-slate-500 hover:text-slate-300'
@@ -564,7 +564,7 @@ export function CreateEditDrawModal({
                 value={billboardPreset}
                 onChange={(e) => setBillboardPreset(e.target.value as BillboardPreset['id'])}
                 disabled={uploadingPoster}
-                className="w-full sm:w-auto max-w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
+                className="w-full sm:w-auto max-w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
               >
                 {BILLBOARD_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.id}>
@@ -573,7 +573,7 @@ export function CreateEditDrawModal({
                 ))}
               </select>
 
-              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer shrink-0">
+              <label className="min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white cursor-pointer shrink-0">
                 <ImagePlus className="w-4 h-4 text-sky-400" />
                 <span>{uploadingPoster ? 'Cropping & Uploading...' : 'Upload Poster Image'}</span>
                 <input
@@ -650,7 +650,7 @@ export function CreateEditDrawModal({
               <button
                 type="button"
                 onClick={addPrizeTier}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
+                className="min-h-[36px] inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Prize Tier
@@ -663,7 +663,7 @@ export function CreateEditDrawModal({
                   key={idx}
                   className="grid grid-cols-12 gap-2 items-end rounded-xl bg-slate-950/70 border border-slate-800 p-3"
                 >
-                  <div className="col-span-12 sm:col-span-4">
+                  <div className="col-span-12 sm:col-span-4 min-w-0">
                     <label className="block text-[10px] text-slate-400 mb-1">Prize Title</label>
                     <input
                       type="text"
@@ -671,10 +671,10 @@ export function CreateEditDrawModal({
                       value={prize.title}
                       onChange={(e) => updatePrize(idx, { title: e.target.value })}
                       placeholder="Prize title"
-                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                      className="w-full min-h-[38px] rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
                     />
                   </div>
-                  <div className="col-span-6 sm:col-span-3">
+                  <div className="col-span-6 sm:col-span-3 min-w-0">
                     <label className="block text-[10px] text-slate-400 mb-1">Display Value</label>
                     <input
                       type="text"
@@ -689,10 +689,10 @@ export function CreateEditDrawModal({
                         });
                       }}
                       placeholder="R50,000"
-                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-amber-300 font-semibold font-mono-tabular"
+                      className="w-full min-h-[38px] rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-amber-300 font-semibold font-mono-tabular"
                     />
                   </div>
-                  <div className="col-span-6 sm:col-span-2">
+                  <div className="col-span-6 sm:col-span-2 min-w-0">
                     <label className="block text-[10px] text-slate-400 mb-1">Amount (ZAR)</label>
                     <input
                       type="number"
@@ -703,10 +703,10 @@ export function CreateEditDrawModal({
                       }
                       placeholder="50000"
                       title="Numeric value for Prize Pool total"
-                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-slate-200 font-mono-tabular"
+                      className="w-full min-h-[38px] rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 font-mono-tabular"
                     />
                   </div>
-                  <div className="col-span-9 sm:col-span-2">
+                  <div className="col-span-9 sm:col-span-2 min-w-0">
                     <label className="block text-[10px] text-slate-400 mb-1">Qty</label>
                     <input
                       type="number"
@@ -719,7 +719,7 @@ export function CreateEditDrawModal({
                         })
                       }
                       title="Quantity of winners for this prize"
-                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-slate-200 font-mono-tabular"
+                      className="w-full min-h-[38px] rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 font-mono-tabular"
                     />
                   </div>
                   <div className="col-span-3 sm:col-span-1 flex justify-end">
@@ -728,7 +728,7 @@ export function CreateEditDrawModal({
                       disabled={prizes.length <= 1}
                       onClick={() => removePrizeTier(idx)}
                       aria-label="Remove prize"
-                      className="p-2 sm:p-1.5 rounded text-slate-400 hover:text-red-300 disabled:opacity-30 cursor-pointer"
+                      className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 sm:p-1.5 rounded text-slate-400 hover:text-red-300 disabled:opacity-30 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -742,14 +742,14 @@ export function CreateEditDrawModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || uploadingPoster}
-              className="betlink-gold-btn px-5 py-2 rounded-lg text-sm font-bold disabled:opacity-60 cursor-pointer"
+              className="min-h-[40px] betlink-gold-btn px-5 py-2 rounded-lg text-sm font-bold disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Saving Draw...' : isEdit ? 'Save Changes' : 'Create Draw'}
             </button>
@@ -855,15 +855,15 @@ export function NextCyclePreviewModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
       <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto betlink-card rounded-2xl p-4 sm:p-6 my-auto">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
-          <div>
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-amber-300">
               {sourceDraw.cycleMonths}-Month Cycle Preview & Approval
             </p>
-            <h2 className="font-display text-xl font-bold text-white mt-0.5">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5 break-words">
               Schedule Cycle {nextCycleIndex} · {cycleLabel}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5 break-words">
               Source Campaign: {sourceDraw.title} ({sourceDraw.campaignCode}). Previous records remain
               untouched.
             </p>
@@ -872,7 +872,7 @@ export function NextCyclePreviewModal({
             type="button"
             onClick={onClose}
             aria-label="Close preview"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            className="shrink-0 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -912,7 +912,7 @@ export function NextCyclePreviewModal({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
                   Start Date
                 </label>
@@ -921,10 +921,10 @@ export function NextCyclePreviewModal({
                   required
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-sm text-white font-mono-tabular"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-sm text-white font-mono-tabular"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
                   Close Date
                 </label>
@@ -933,17 +933,17 @@ export function NextCyclePreviewModal({
                   required
                   value={closeDate}
                   onChange={(e) => setCloseDate(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-sm text-white font-mono-tabular"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-sm text-white font-mono-tabular"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">Draw Date</label>
                 <input
                   type="date"
                   required
                   value={drawDate}
                   onChange={(e) => setDrawDate(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-sm text-white font-mono-tabular"
+                  className="w-full min-h-[40px] rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-sm text-white font-mono-tabular"
                 />
               </div>
             </div>
@@ -994,14 +994,14 @@ export function NextCyclePreviewModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="betlink-gold-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                  className="min-h-[40px] betlink-gold-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   <CalendarCheck2 className="w-4 h-4" />
                   {submitting ? 'Scheduling...' : 'Approve & Create Next Cycle'}

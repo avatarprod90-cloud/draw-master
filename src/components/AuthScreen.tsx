@@ -231,7 +231,7 @@ export function AuthScreen({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         style={slideTransformStyle}
-        className={`fixed inset-0 z-40 bg-[#040914] flex flex-col md:flex-row transition-transform duration-300 ease-out ${
+        className={`fixed inset-0 z-40 bg-[#040914] flex flex-col md:flex-row overflow-y-auto md:overflow-hidden transition-transform duration-300 ease-out ${
           open ? 'translate-x-0' : '-translate-x-full pointer-events-none'
         }`}
       >
@@ -250,7 +250,7 @@ export function AuthScreen({
           </button>
         ) : (
           <>
-            <div className="relative md:w-[31%] lg:w-[27%] min-h-[132px] sm:min-h-[168px] md:min-h-screen overflow-hidden shrink-0 bg-[#071535]">
+            <div className="relative md:w-[31%] lg:w-[27%] min-h-[112px] sm:min-h-[152px] md:min-h-screen overflow-hidden shrink-0 bg-[#071535]">
           <svg
             viewBox="0 0 600 900"
             preserveAspectRatio="none"
@@ -274,7 +274,7 @@ export function AuthScreen({
             />
           </svg>
 
-          <div className="relative z-10 flex flex-wrap md:flex-col items-center md:items-end justify-end gap-4 sm:gap-5 md:gap-7 px-4 sm:px-6 py-5 sm:py-6 md:px-7 lg:px-8 h-full md:justify-center">
+          <div className="relative z-10 flex flex-wrap md:flex-col items-center md:items-end justify-center sm:justify-end gap-2.5 sm:gap-5 md:gap-7 px-4 sm:px-6 py-4 sm:py-6 md:px-7 lg:px-8 h-full md:justify-center">
             <button
               type="button"
               onClick={() => {
@@ -282,7 +282,7 @@ export function AuthScreen({
                 onPortalTabChange('sadmin');
                 setAdminError(null);
               }}
-              className={`inline-flex items-center gap-2 font-display text-xs sm:text-sm font-bold tracking-[0.22em] py-1.5 transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-2 inline-flex items-center gap-2 font-display text-xs sm:text-sm font-bold tracking-[0.2em] sm:tracking-[0.22em] py-1.5 transition-colors cursor-pointer ${
                 portalTab === 'sadmin' ? 'text-white' : 'text-slate-300/80 hover:text-white'
               }`}
             >
@@ -299,7 +299,7 @@ export function AuthScreen({
                 onPortalTabChange('admin');
                 setAdminError(null);
               }}
-              className={`inline-flex items-center gap-2 font-display text-xs sm:text-sm font-bold tracking-[0.22em] py-1.5 transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-2 inline-flex items-center gap-2 font-display text-xs sm:text-sm font-bold tracking-[0.2em] sm:tracking-[0.22em] py-1.5 transition-colors cursor-pointer ${
                 portalTab === 'admin' ? 'text-white' : 'text-slate-300/80 hover:text-white'
               }`}
             >
@@ -317,7 +317,7 @@ export function AuthScreen({
                   onPortalTabChange('punter');
                   setAdminError(null);
                 }}
-                className="inline-flex items-center gap-2 font-display text-xs font-bold tracking-[0.18em] py-1.5 text-amber-300/90 hover:text-amber-200 transition-colors cursor-pointer"
+                className="min-h-[40px] px-2 inline-flex items-center gap-2 font-display text-xs font-bold tracking-[0.16em] sm:tracking-[0.18em] py-1.5 text-amber-300/90 hover:text-amber-200 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>SCAN / CASH</span>
@@ -326,7 +326,7 @@ export function AuthScreen({
           </div>
         </div>
 
-        <div className="flex-1 bg-[#040914] flex flex-col justify-between overflow-y-auto relative">
+        <div className="flex-1 bg-[#040914] flex flex-col justify-between md:overflow-y-auto relative min-w-0">
           <div className="flex-1 flex flex-col justify-between p-4 sm:p-10 lg:p-14">
               <div className="hidden md:block" />
 
@@ -338,7 +338,7 @@ export function AuthScreen({
                   Choose Scan or Cash below
                 </p>
 
-                <div className="mt-6 sm:mt-7 grid grid-cols-2 gap-4 sm:gap-7">
+                <div className="mt-5 sm:mt-7 grid grid-cols-2 gap-3 min-[380px]:gap-4 sm:gap-7">
                   <button
                     type="button"
                     onClick={() => {
@@ -346,10 +346,10 @@ export function AuthScreen({
                     }}
                     className="group flex flex-col items-center gap-2.5 sm:gap-3 cursor-pointer focus:outline-none"
                   >
-                    <div className="w-32 h-32 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
-                      <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
-                        <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
-                          <ReceiptText className="w-10 h-10 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
+                    <div className="w-28 h-28 min-[360px]:w-32 min-[360px]:h-32 sm:w-44 sm:h-44 rounded-2xl sm:rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
+                      <div className="w-full h-full rounded-[13px] sm:rounded-[21px] bg-[#020612] p-1.5">
+                        <div className="w-full h-full rounded-[9px] sm:rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
+                          <ReceiptText className="w-9 h-9 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
                         </div>
                       </div>
                     </div>
@@ -365,10 +365,10 @@ export function AuthScreen({
                     }}
                     className="group flex flex-col items-center gap-2.5 sm:gap-3 cursor-pointer focus:outline-none"
                   >
-                    <div className="w-32 h-32 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
-                      <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
-                        <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
-                          <Banknote className="w-10 h-10 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
+                    <div className="w-28 h-28 min-[360px]:w-32 min-[360px]:h-32 sm:w-44 sm:h-44 rounded-2xl sm:rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
+                      <div className="w-full h-full rounded-[13px] sm:rounded-[21px] bg-[#020612] p-1.5">
+                        <div className="w-full h-full rounded-[9px] sm:rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
+                          <Banknote className="w-9 h-9 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
                         </div>
                       </div>
                     </div>
@@ -379,7 +379,7 @@ export function AuthScreen({
                 </div>
               </div>
 
-              <div className="max-w-md mx-auto mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs text-slate-400">
+              <div className="max-w-md mx-auto mt-7 sm:mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-center sm:justify-between gap-2 sm:gap-3 text-xs text-slate-400">
                 <button
                   type="button"
                   onClick={() => {
@@ -388,14 +388,14 @@ export function AuthScreen({
                     setResetSuccess(null);
                     setResetModalMode('verify');
                   }}
-                  className="py-1 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="min-h-[38px] py-1.5 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   Have a reset token? <span className="text-slate-200">Verify email token</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPrivacyModalOpen(true)}
-                  className="py-1 inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="min-h-[38px] py-1.5 inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5 text-slate-400" />
                   <span>Privacy, POPIA &amp; Terms</span>
@@ -404,7 +404,7 @@ export function AuthScreen({
             </div>
           ) : (
             <div className="w-full max-w-md mx-auto">
-              <div className="flex flex-col items-center text-center mb-8">
+              <div className="flex flex-col items-center text-center mb-6 sm:mb-8">
                 <BrandLogo
                   size="md"
                   subtitle={portalTab === 'sadmin' ? 'SADMIN PLATFORM' : 'ADMIN PLATFORM'}
@@ -425,7 +425,7 @@ export function AuthScreen({
                 </div>
               )}
 
-              <form onSubmit={handleAdminSubmit} className="space-y-6">
+              <form onSubmit={handleAdminSubmit} className="space-y-5 sm:space-y-6">
                 <div className="relative border-b border-slate-800 focus-within:border-sky-400 transition-colors">
                   <User className="w-4 h-4 text-slate-500 absolute left-0 top-1/2 -translate-y-1/2" />
                   <input
@@ -433,7 +433,7 @@ export function AuthScreen({
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
                     placeholder="Email Address (optional)"
-                    className="w-full bg-transparent pl-7 pr-2 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                    className="w-full bg-transparent pl-7 pr-2 py-3 sm:py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
                   />
                 </div>
 
@@ -444,13 +444,13 @@ export function AuthScreen({
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="Password (optional)"
-                    className="w-full bg-transparent pl-7 pr-9 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                    className="w-full bg-transparent pl-7 pr-11 py-3 sm:py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowAdminPassword((s) => !s)}
                     aria-label={showAdminPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white cursor-pointer"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 text-slate-400 hover:text-white cursor-pointer"
                   >
                     {showAdminPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -470,7 +470,7 @@ export function AuthScreen({
                         setResetSuccess(null);
                         setResetModalMode('forgot');
                       }}
-                      className="text-xs font-bold text-gold-3d hover:brightness-110 transition-all cursor-pointer py-1"
+                      className="min-h-[40px] text-xs font-bold text-gold-3d hover:brightness-110 transition-all cursor-pointer py-1.5"
                     >
                       Forgot Password?
                     </button>
@@ -483,7 +483,7 @@ export function AuthScreen({
                   <button
                     type="submit"
                     disabled={adminSubmitting}
-                    className="betlink-gold-btn rounded-full px-7 py-3 sm:py-2.5 text-xs font-extrabold tracking-widest inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="betlink-gold-btn rounded-full min-h-[42px] px-7 py-2.5 text-xs font-extrabold tracking-widest inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     <span>{adminSubmitting ? 'SIGNING IN...' : 'LOGIN'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -491,7 +491,7 @@ export function AuthScreen({
                 </div>
               </form>
 
-              <div className="mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs text-slate-400">
+              <div className="mt-7 sm:mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-center sm:justify-between gap-2 sm:gap-3 text-xs text-slate-400">
                 <button
                   type="button"
                   onClick={() => {
@@ -500,14 +500,14 @@ export function AuthScreen({
                     setResetSuccess(null);
                     setResetModalMode('verify');
                   }}
-                  className="py-1 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="min-h-[38px] py-1.5 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   Have a reset token? <span className="text-slate-200">Verify email token</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPrivacyModalOpen(true)}
-                  className="py-1 inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="min-h-[38px] py-1.5 inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5 text-slate-400" />
                   <span>Privacy, POPIA &amp; Terms</span>
@@ -516,8 +516,8 @@ export function AuthScreen({
             </div>
           )}
 
-          <div className="pt-8 text-center">
-            <div className="inline-flex items-center gap-2 text-xs text-slate-500">
+          <div className="pt-6 sm:pt-8 text-center">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 leading-relaxed">
               <ShieldCheck className="w-4 h-4 text-sky-400/80 shrink-0" />
               <span>Server-verified sessions · Role-isolated SAdmin &amp; Admin portals</span>
             </div>
@@ -544,7 +544,7 @@ export function AuthScreen({
                 type="button"
                 onClick={() => setResetModalMode(null)}
                 aria-label="Close password reset dialog"
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -627,7 +627,7 @@ export function AuthScreen({
                     setResetSuccess(null);
                     setResetModalMode(resetModalMode === 'forgot' ? 'verify' : 'forgot');
                   }}
-                  className="text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer py-1.5"
+                  className="min-h-[40px] text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer py-1.5"
                 >
                   {resetModalMode === 'forgot'
                     ? 'Already have a token?'
@@ -636,7 +636,7 @@ export function AuthScreen({
                 <button
                   type="submit"
                   disabled={resetBusy}
-                  className="betlink-gold-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                  className="min-h-[40px] betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {resetBusy
                     ? 'Submitting...'
@@ -664,7 +664,7 @@ export function AuthScreen({
                 type="button"
                 onClick={() => setPrivacyModalOpen(false)}
                 aria-label="Close privacy dialog"
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -692,7 +692,7 @@ export function AuthScreen({
               <button
                 type="button"
                 onClick={() => setPrivacyModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
               >
                 Close
               </button>
