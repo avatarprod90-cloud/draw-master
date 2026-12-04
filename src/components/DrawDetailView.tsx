@@ -694,15 +694,8 @@ function ReceiptModal({
             className="w-full max-w-[320px] bg-white text-slate-900 rounded-md shadow-xl p-5 font-mono text-[11px] leading-relaxed border border-slate-300 print:shadow-none print:border-0 print:max-w-[80mm]"
           >
             <div className="text-center pb-3 border-b border-dashed border-slate-400 flex flex-col items-center">
-              <img
-                src="/assets/drawmaster-mark-transparent.png"
-                alt="DRAWMASTER logo"
-                className="w-9 h-9 object-contain mb-1"
-              />
-              <p className="font-sans text-lg font-black tracking-tight text-slate-950">
-                DRAW<span className="text-amber-600">MASTER</span>
-              </p>
-              <p className="text-[10px] font-bold tracking-wider text-slate-700 mt-0.5">
+              <BrandLogo size="sm" tone="light" />
+              <p className="text-[10px] font-bold tracking-wider text-slate-700 mt-1.5">
                 OFFICIAL PROMO DRAW RECEIPT
               </p>
             </div>

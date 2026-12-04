@@ -313,8 +313,8 @@ export function CreateEditDrawModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-      <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto betlink-card rounded-2xl p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
+      <div className="w-full max-w-3xl max-h-[92dvh] overflow-y-auto betlink-card rounded-2xl p-4 sm:p-6 my-auto">
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-800">
           <div>
             <h2 className="font-display text-xl font-bold text-white">
@@ -443,7 +443,7 @@ export function CreateEditDrawModal({
             </div>
 
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                 <label className="block text-xs font-medium text-slate-300 whitespace-nowrap">
                   Draw Date
                 </label>
@@ -558,13 +558,13 @@ export function CreateEditDrawModal({
               </span>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <select
                 aria-label="Poster size preset"
                 value={billboardPreset}
                 onChange={(e) => setBillboardPreset(e.target.value as BillboardPreset['id'])}
                 disabled={uploadingPoster}
-                className="rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
+                className="w-full sm:w-auto max-w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
               >
                 {BILLBOARD_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.id}>
@@ -591,12 +591,12 @@ export function CreateEditDrawModal({
             )}
 
             {posterUrl && (
-              <div className="flex items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <img
                   src={posterUrl}
                   alt="Promotional poster preview"
                   referrerPolicy="no-referrer"
-                  className="h-24 w-auto max-w-[320px] object-contain bg-slate-950 rounded-lg border border-sky-500/30"
+                  className="h-24 w-auto max-w-full sm:max-w-[320px] object-contain bg-slate-950 rounded-lg border border-sky-500/30"
                 />
                 <button
                   type="button"
@@ -674,7 +674,7 @@ export function CreateEditDrawModal({
                       className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
                     />
                   </div>
-                  <div className="col-span-5 sm:col-span-3">
+                  <div className="col-span-6 sm:col-span-3">
                     <label className="block text-[10px] text-slate-400 mb-1">Display Value</label>
                     <input
                       type="text"
@@ -689,10 +689,10 @@ export function CreateEditDrawModal({
                         });
                       }}
                       placeholder="R50,000"
-                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-amber-300 font-semibold font-mono-tabular"
+                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-amber-300 font-semibold font-mono-tabular"
                     />
                   </div>
-                  <div className="col-span-4 sm:col-span-2">
+                  <div className="col-span-6 sm:col-span-2">
                     <label className="block text-[10px] text-slate-400 mb-1">Amount (ZAR)</label>
                     <input
                       type="number"
@@ -703,10 +703,10 @@ export function CreateEditDrawModal({
                       }
                       placeholder="50000"
                       title="Numeric value for Prize Pool total"
-                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 font-mono-tabular"
+                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-slate-200 font-mono-tabular"
                     />
                   </div>
-                  <div className="col-span-2 sm:col-span-2">
+                  <div className="col-span-9 sm:col-span-2">
                     <label className="block text-[10px] text-slate-400 mb-1">Qty</label>
                     <input
                       type="number"
@@ -719,16 +719,16 @@ export function CreateEditDrawModal({
                         })
                       }
                       title="Quantity of winners for this prize"
-                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 font-mono-tabular"
+                      className="w-full rounded-md bg-slate-900 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-slate-200 font-mono-tabular"
                     />
                   </div>
-                  <div className="col-span-1 flex justify-end">
+                  <div className="col-span-3 sm:col-span-1 flex justify-end">
                     <button
                       type="button"
                       disabled={prizes.length <= 1}
                       onClick={() => removePrizeTier(idx)}
                       aria-label="Remove prize"
-                      className="p-1.5 rounded text-slate-400 hover:text-red-300 disabled:opacity-30 cursor-pointer"
+                      className="p-2 sm:p-1.5 rounded text-slate-400 hover:text-red-300 disabled:opacity-30 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -738,7 +738,7 @@ export function CreateEditDrawModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-800">
             <button
               type="button"
               onClick={onClose}
@@ -853,8 +853,8 @@ export function NextCyclePreviewModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto betlink-card rounded-2xl p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
+      <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto betlink-card rounded-2xl p-4 sm:p-6 my-auto">
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
           <div>
             <p className="text-xs font-semibold text-amber-300">
@@ -985,12 +985,12 @@ export function NextCyclePreviewModal({
               </span>
             </label>
 
-            <div className="pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-sky-400" />
-                Previous cycle records are preserved intact.
+                <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
+                <span>Previous cycle records are preserved intact.</span>
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={onClose}

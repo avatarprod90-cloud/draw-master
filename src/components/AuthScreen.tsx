@@ -1,26 +1,19 @@
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import jsQR from 'jsqr';
 import {
   ArrowLeft,
   ArrowRight,
   Banknote,
-  Camera,
-  CameraOff,
   Eye,
   EyeOff,
   FileText,
-  ImageUp,
   KeyRound,
   Lock,
-  QrCode,
   ReceiptText,
   ShieldCheck,
   User,
@@ -31,68 +24,6 @@ import { ApiError, api, setAuthToken } from '../lib/api.ts';
 import { BrandLogo } from './BrandLogo.tsx';
 
 export type AdminPortalTab = 'punter' | 'sadmin' | 'admin';
-
-const BARCODE_FORMATS = [
-  'qr_code',
-  'code_128',
-  'code_39',
-  'ean_13',
-  'ean_8',
-  'upc_a',
-  'upc_e',
-  'itf',
-];
-
-interface BarcodeDetectorInstance {
-  detect(
-    source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement
-  ): Promise<Array<{ rawValue?: string }>>;
-}
-
-async function decodeBarcodeFromSource(
-  source: HTMLVideoElement | HTMLImageElement,
-  canvas: HTMLCanvasElement
-): Promise<string | null> {
-  const win = window as unknown as {
-    BarcodeDetector?: new (opts: { formats: string[] }) => BarcodeDetectorInstance;
-  };
-  if (typeof win.BarcodeDetector === 'function') {
-    try {
-      const detector = new win.BarcodeDetector({ formats: BARCODE_FORMATS });
-      const results = await detector.detect(source);
-      const hit = results.find((item) => Boolean(item.rawValue?.trim()));
-      if (hit?.rawValue) return hit.rawValue.trim();
-    } catch {
-      // fall through to jsQR
-    }
-  }
-
-  const width =
-    source instanceof HTMLVideoElement
-      ? source.videoWidth
-      : source instanceof HTMLImageElement
-        ? source.naturalWidth
-        : 0;
-  const height =
-    source instanceof HTMLVideoElement
-      ? source.videoHeight
-      : source instanceof HTMLImageElement
-        ? source.naturalHeight
-        : 0;
-  if (!width || !height) return null;
-
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return null;
-  ctx.drawImage(source, 0, 0, width, height);
-  const imageData = ctx.getImageData(0, 0, width, height);
-  return (
-    jsQR(imageData.data, imageData.width, imageData.height, {
-      inversionAttempts: 'dontInvert',
-    })?.data?.trim() || null
-  );
-}
 
 interface AuthScreenProps {
   open: boolean;
@@ -134,67 +65,62 @@ export function AuthScreen({
   const [resetSuccess, setResetSuccess] = useState<string | null>(null);
 
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
-
-  const [scanOpen, setScanOpen] = useState(false);
-  const [scanCode, setScanCode] = useState('');
-  const [scanVerifying, setScanVerifying] = useState(false);
-  const [scanError, setScanError] = useState<string | null>(null);
-  const [scanWarning, setScanWarning] = useState<string | null>(null);
-  const [scanInfo, setScanInfo] = useState<string | null>(null);
-  const [cameraActive, setCameraActive] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const pollRef = useRef<number | null>(null);
+  const [showAdvert, setShowAdvert] = useState(false);
 
   const isBootstrap = authStatus.needsBootstrap;
 
-  const stopCamera = useCallback(() => {
-    if (pollRef.current !== null) {
-      window.clearInterval(pollRef.current);
-      pollRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-    setCameraActive(false);
-  }, []);
-
   useEffect(() => {
-    if (!open || portalTab !== 'punter') {
-      stopCamera();
-      setScanOpen(false);
+    if (!open) {
+      setShowAdvert(false);
+      return;
     }
-  }, [open, portalTab, stopCamera]);
+    if (showAdvert || resetModalMode || privacyModalOpen) {
+      return;
+    }
 
-  useEffect(() => {
-    return () => {
-      stopCamera();
+    const ADVERT_TIMEOUT_MS = 3 * 60 * 1000;
+    let timerId = window.setTimeout(() => {
+      setShowAdvert(true);
+    }, ADVERT_TIMEOUT_MS);
+
+    const resetTimer = () => {
+      window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => {
+        setShowAdvert(true);
+      }, ADVERT_TIMEOUT_MS);
     };
-  }, [stopCamera]);
+
+    const activityEvents: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'keydown',
+      'touchstart',
+      'input',
+    ];
+    for (const evt of activityEvents) {
+      window.addEventListener(evt, resetTimer, { passive: true });
+    }
+
+    return () => {
+      window.clearTimeout(timerId);
+      for (const evt of activityEvents) {
+        window.removeEventListener(evt, resetTimer);
+      }
+    };
+  }, [open, showAdvert, resetModalMode, privacyModalOpen]);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (resetModalMode) setResetModalMode(null);
+        if (showAdvert) setShowAdvert(false);
+        else if (resetModalMode) setResetModalMode(null);
         else if (privacyModalOpen) setPrivacyModalOpen(false);
-        else if (scanOpen) {
-          stopCamera();
-          setScanOpen(false);
-        } else {
-          stopCamera();
-          onClose();
-        }
+        else onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, resetModalMode, privacyModalOpen, scanOpen, stopCamera, onClose]);
+  }, [open, showAdvert, resetModalMode, privacyModalOpen, onClose]);
 
   function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     if (!open) return;
@@ -285,120 +211,6 @@ export function AuthScreen({
     }
   }
 
-  async function verifyCodeValue(rawCode: string) {
-    const trimmed = rawCode.trim().toUpperCase();
-    if (!trimmed) {
-      setScanError('Please enter or scan a Voucher Code or Ticket Reference.');
-      return;
-    }
-    setScanError(null);
-    setScanVerifying(true);
-    try {
-      const res = await api.post<PublicEntryVerifyResult>('/api/public/verify-entry', {
-        code: trimmed,
-      });
-      if (!res.eligible) {
-        setScanError(`Entry ${res.code} is currently void or ineligible.`);
-        return;
-      }
-      stopCamera();
-      setScanOpen(false);
-      setScanCode('');
-      if (res.token && res.user) {
-        setAuthToken(res.token);
-        if (onPunterVerified) {
-          onPunterVerified(res.user, res);
-        } else {
-          onAuthenticated(res.user);
-        }
-        void onRefreshStatus();
-      } else {
-        onClose();
-      }
-    } catch (err) {
-      setScanError(
-        err instanceof ApiError ? err.message : 'Unable to verify voucher or ticket code'
-      );
-    } finally {
-      setScanVerifying(false);
-    }
-  }
-
-  async function handleStartCamera() {
-    setScanError(null);
-    setScanWarning(null);
-    setScanInfo(null);
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setScanWarning(
-        'Camera access is unavailable in this browser. Upload a voucher image or enter the code manually.'
-      );
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      });
-      streamRef.current = stream;
-      setCameraActive(true);
-      window.setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          void videoRef.current.play();
-        }
-      }, 60);
-
-      pollRef.current = window.setInterval(async () => {
-        if (!videoRef.current || !canvasRef.current) return;
-        const detected = await decodeBarcodeFromSource(videoRef.current, canvasRef.current);
-        if (detected) {
-          const upper = detected.toUpperCase();
-          setScanCode(upper);
-          setScanInfo(`Detected code: ${upper}`);
-          stopCamera();
-          void verifyCodeValue(upper);
-        }
-      }, 450);
-    } catch {
-      setScanWarning(
-        'Unable to access camera. Check browser permissions or upload a voucher image instead.'
-      );
-    }
-  }
-
-  async function handleImageScan(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !canvasRef.current) return;
-    setScanError(null);
-    setScanWarning(null);
-    setScanInfo('Scanning image...');
-
-    const imgUrl = URL.createObjectURL(file);
-    try {
-      const img = new Image();
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error('Unable to load image file'));
-        img.src = imgUrl;
-      });
-      const detected = await decodeBarcodeFromSource(img, canvasRef.current);
-      if (detected) {
-        const upper = detected.toUpperCase();
-        setScanCode(upper);
-        setScanInfo(`Detected code: ${upper}`);
-        await verifyCodeValue(upper);
-      } else {
-        setScanInfo(null);
-        setScanWarning('No QR or barcode found in this image. Please enter the code below.');
-      }
-    } catch (err) {
-      setScanInfo(null);
-      setScanWarning(err instanceof Error ? err.message : 'Image scan failed');
-    } finally {
-      URL.revokeObjectURL(imgUrl);
-    }
-  }
 
   const slideTransformStyle =
     dragDeltaX !== null
@@ -423,7 +235,22 @@ export function AuthScreen({
           open ? 'translate-x-0' : '-translate-x-full pointer-events-none'
         }`}
       >
-        <div className="relative md:w-[41%] min-h-[190px] md:min-h-screen overflow-hidden shrink-0 bg-[#071535]">
+        {showAdvert ? (
+          <button
+            type="button"
+            onClick={() => setShowAdvert(false)}
+            aria-label="Enter Your Draws Here — Tap to continue"
+            className="relative w-full h-full flex-1 bg-[#040914] overflow-hidden cursor-pointer focus:outline-none group"
+          >
+            <img
+              src="/assets/aistudio/image_20992199.png"
+              alt="DRAWMASTER — Enter Your Draws Here"
+              className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.01]"
+            />
+          </button>
+        ) : (
+          <>
+            <div className="relative md:w-[31%] lg:w-[27%] min-h-[132px] sm:min-h-[168px] md:min-h-screen overflow-hidden shrink-0 bg-[#071535]">
           <svg
             viewBox="0 0 600 900"
             preserveAspectRatio="none"
@@ -447,28 +274,15 @@ export function AuthScreen({
             />
           </svg>
 
-          <div className="relative z-10 p-4 sm:p-6">
+          <div className="relative z-10 flex flex-wrap md:flex-col items-center md:items-end justify-end gap-4 sm:gap-5 md:gap-7 px-4 sm:px-6 py-5 sm:py-6 md:px-7 lg:px-8 h-full md:justify-center">
             <button
               type="button"
               onClick={() => {
-                stopCamera();
-                onClose();
-              }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#040914]/65 hover:bg-[#040914]/90 border border-sky-300/25 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-sky-300" />
-              <span>Back to Punter Portal</span>
-            </button>
-          </div>
-
-          <div className="relative z-10 flex md:flex-col items-end justify-end gap-5 md:gap-7 px-6 pb-6 md:px-10 md:pb-0 md:h-[calc(100%-140px)] md:justify-center">
-            <button
-              type="button"
-              onClick={() => {
+                setShowAdvert(false);
                 onPortalTabChange('sadmin');
                 setAdminError(null);
               }}
-              className={`inline-flex items-center gap-2.5 font-display text-xs sm:text-sm font-bold tracking-[0.22em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 font-display text-xs sm:text-sm font-bold tracking-[0.22em] py-1.5 transition-colors cursor-pointer ${
                 portalTab === 'sadmin' ? 'text-white' : 'text-slate-300/80 hover:text-white'
               }`}
             >
@@ -481,10 +295,11 @@ export function AuthScreen({
             <button
               type="button"
               onClick={() => {
+                setShowAdvert(false);
                 onPortalTabChange('admin');
                 setAdminError(null);
               }}
-              className={`inline-flex items-center gap-2.5 font-display text-xs sm:text-sm font-bold tracking-[0.22em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 font-display text-xs sm:text-sm font-bold tracking-[0.22em] py-1.5 transition-colors cursor-pointer ${
                 portalTab === 'admin' ? 'text-white' : 'text-slate-300/80 hover:text-white'
               }`}
             >
@@ -498,10 +313,11 @@ export function AuthScreen({
               <button
                 type="button"
                 onClick={() => {
+                  setShowAdvert(false);
                   onPortalTabChange('punter');
                   setAdminError(null);
                 }}
-                className="inline-flex items-center gap-2 font-display text-xs font-bold tracking-[0.18em] text-amber-300/90 hover:text-amber-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 font-display text-xs font-bold tracking-[0.18em] py-1.5 text-amber-300/90 hover:text-amber-200 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>SCAN / CASH</span>
@@ -510,189 +326,60 @@ export function AuthScreen({
           </div>
         </div>
 
-        <div className="flex-1 bg-[#040914] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-y-auto">
-          <canvas ref={canvasRef} className="hidden" />
-          <div className="hidden md:block" />
+        <div className="flex-1 bg-[#040914] flex flex-col justify-between overflow-y-auto relative">
+          <div className="flex-1 flex flex-col justify-between p-4 sm:p-10 lg:p-14">
+              <div className="hidden md:block" />
 
-          {portalTab === 'punter' ? (
+              {portalTab === 'punter' ? (
             <div className="w-full max-w-xl mx-auto">
-              {!scanOpen ? (
-                <div className="flex flex-col items-center text-center">
-                  <BrandLogo size="md" subtitle="PROMOTIONAL DRAW PLATFORM" />
-                  <p className="text-xs sm:text-sm text-slate-400 mt-4">
-                    Choose Scan or Cash below, or select SAdmin / Admin on the left
-                  </p>
+              <div className="flex flex-col items-center text-center">
+                <BrandLogo size="md" subtitle="PROMOTIONAL DRAW PLATFORM" />
+                <p className="text-xs sm:text-sm text-slate-400 mt-4">
+                  Choose Scan or Cash below
+                </p>
 
-                  <div className="mt-7 grid grid-cols-2 gap-5 sm:gap-7">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setScanError(null);
-                        setScanWarning(null);
-                        setScanInfo(null);
-                        setScanCode('');
-                        setScanOpen(true);
-                      }}
-                      className="group flex flex-col items-center gap-3 cursor-pointer focus:outline-none"
-                    >
-                      <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
-                        <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
-                          <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
-                            <ReceiptText className="w-11 h-11 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
-                          </div>
-                        </div>
-                      </div>
-                      <span className="font-display text-sm sm:text-base font-extrabold tracking-wide text-gold-3d group-hover:brightness-110 transition-all">
-                        Scan
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopCamera();
-                        onClose();
-                      }}
-                      className="group flex flex-col items-center gap-3 cursor-pointer focus:outline-none"
-                    >
-                      <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
-                        <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
-                          <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
-                            <Banknote className="w-11 h-11 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
-                          </div>
-                        </div>
-                      </div>
-                      <span className="font-display text-sm sm:text-base font-extrabold tracking-wide text-gold-3d group-hover:brightness-110 transition-all">
-                        Cash
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="w-full max-w-md mx-auto betlink-card rounded-2xl p-6 border border-sky-400/35 space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopCamera();
-                        setScanOpen(false);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
-                      <span>Back</span>
-                    </button>
-                    <span className="text-[11px] font-mono-tabular text-amber-300 font-semibold">
-                      SCAN VOUCHER / TICKET
-                    </span>
-                  </div>
-
-                  <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-sky-500/30 aspect-video flex flex-col items-center justify-center p-4 text-center">
-                    {cameraActive ? (
-                      <>
-                        <video
-                          ref={videoRef}
-                          playsInline
-                          muted
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                        <div className="relative z-10 w-44 h-28 border-2 border-amber-400/85 rounded-lg shadow-[0_0_0_9999px_rgba(3,9,23,0.45)] flex items-center justify-center">
-                          <div className="w-full h-0.5 bg-sky-400/90 animate-pulse" />
-                        </div>
-                      </>
-                    ) : (
-                      <div className="space-y-2">
-                        <QrCode className="w-10 h-10 text-sky-400 mx-auto" />
-                        <p className="text-xs text-slate-300 max-w-xs">
-                          Start your camera to scan a ticket or voucher QR/barcode, upload an image,
-                          or enter the code below.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {scanWarning && (
-                    <p className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2">
-                      {scanWarning}
-                    </p>
-                  )}
-
-                  {scanInfo && (
-                    <p className="text-[11px] text-sky-300 font-mono-tabular text-center">
-                      {scanInfo}
-                    </p>
-                  )}
-
-                  {scanError && (
-                    <div
-                      role="alert"
-                      className="rounded-lg bg-red-950/70 border border-red-500/40 px-3 py-2 text-xs text-red-200"
-                    >
-                      {scanError}
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {cameraActive ? (
-                      <button
-                        type="button"
-                        onClick={stopCamera}
-                        className="py-2 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <CameraOff className="w-4 h-4" />
-                        <span>Stop Camera</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleStartCamera}
-                        className="betlink-blue-btn py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Camera className="w-4 h-4" />
-                        <span>Start Camera</span>
-                      </button>
-                    )}
-
-                    <label className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                      <ImageUp className="w-4 h-4 text-amber-400" />
-                      <span>Scan Image</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={handleImageScan}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void verifyCodeValue(scanCode);
+                <div className="mt-6 sm:mt-7 grid grid-cols-2 gap-4 sm:gap-7">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
                     }}
-                    className="flex gap-2"
+                    className="group flex flex-col items-center gap-2.5 sm:gap-3 cursor-pointer focus:outline-none"
                   >
-                    <input
-                      type="text"
-                      required
-                      value={scanCode}
-                      onChange={(e) => setScanCode(e.target.value.toUpperCase())}
-                      placeholder="Voucher or Ticket (e.g. DM-XXXX)"
-                      className="flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs font-mono-tabular text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
-                    />
-                    <button
-                      type="submit"
-                      disabled={scanVerifying || !scanCode.trim()}
-                      className="betlink-gold-btn px-4 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
-                    >
-                      {scanVerifying ? 'Verifying...' : 'Verify'}
-                    </button>
-                  </form>
-                </div>
-              )}
+                    <div className="w-32 h-32 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
+                      <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
+                        <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
+                          <ReceiptText className="w-10 h-10 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-display text-sm sm:text-base font-extrabold tracking-wide text-gold-3d group-hover:brightness-110 transition-all">
+                      Scan
+                    </span>
+                  </button>
 
-              <div className="max-w-md mx-auto mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                    }}
+                    className="group flex flex-col items-center gap-2.5 sm:gap-3 cursor-pointer focus:outline-none"
+                  >
+                    <div className="w-32 h-32 sm:w-44 sm:h-44 rounded-3xl betlink-gold-frame p-[3px] group-hover:-translate-y-0.5 transition-transform duration-200">
+                      <div className="w-full h-full rounded-[21px] bg-[#020612] p-1.5">
+                        <div className="w-full h-full rounded-[15px] betlink-gold-ring flex items-center justify-center bg-gradient-to-b from-[#07112a] to-[#02050d] group-hover:from-[#0b1b42] transition-colors">
+                          <Banknote className="w-10 h-10 sm:w-12 sm:h-12 text-[#fff5cc] stroke-[1.75] drop-shadow-[0_2px_6px_rgba(246,202,69,0.45)]" />
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-display text-sm sm:text-base font-extrabold tracking-wide text-gold-3d group-hover:brightness-110 transition-all">
+                      Cash
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="max-w-md mx-auto mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs text-slate-400">
                 <button
                   type="button"
                   onClick={() => {
@@ -701,14 +388,14 @@ export function AuthScreen({
                     setResetSuccess(null);
                     setResetModalMode('verify');
                   }}
-                  className="hover:text-slate-200 transition-colors cursor-pointer"
+                  className="py-1 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   Have a reset token? <span className="text-slate-200">Verify email token</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPrivacyModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="py-1 inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5 text-slate-400" />
                   <span>Privacy, POPIA &amp; Terms</span>
@@ -773,7 +460,7 @@ export function AuthScreen({
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   {!isBootstrap ? (
                     <button
                       type="button"
@@ -783,7 +470,7 @@ export function AuthScreen({
                         setResetSuccess(null);
                         setResetModalMode('forgot');
                       }}
-                      className="text-xs font-bold text-gold-3d hover:brightness-110 transition-all cursor-pointer"
+                      className="text-xs font-bold text-gold-3d hover:brightness-110 transition-all cursor-pointer py-1"
                     >
                       Forgot Password?
                     </button>
@@ -796,7 +483,7 @@ export function AuthScreen({
                   <button
                     type="submit"
                     disabled={adminSubmitting}
-                    className="betlink-gold-btn rounded-full px-7 py-2.5 text-xs font-extrabold tracking-widest inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="betlink-gold-btn rounded-full px-7 py-3 sm:py-2.5 text-xs font-extrabold tracking-widest inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     <span>{adminSubmitting ? 'SIGNING IN...' : 'LOGIN'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -804,7 +491,7 @@ export function AuthScreen({
                 </div>
               </form>
 
-              <div className="mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+              <div className="mt-8 pt-4 border-t border-slate-800/90 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs text-slate-400">
                 <button
                   type="button"
                   onClick={() => {
@@ -813,14 +500,14 @@ export function AuthScreen({
                     setResetSuccess(null);
                     setResetModalMode('verify');
                   }}
-                  className="hover:text-slate-200 transition-colors cursor-pointer"
+                  className="py-1 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   Have a reset token? <span className="text-slate-200">Verify email token</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPrivacyModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="py-1 inline-flex items-center gap-1.5 hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5 text-slate-400" />
                   <span>Privacy, POPIA &amp; Terms</span>
@@ -835,16 +522,19 @@ export function AuthScreen({
               <span>Server-verified sessions · Role-isolated SAdmin &amp; Admin portals</span>
             </div>
           </div>
+          </div>
         </div>
+          </>
+        )}
       </div>
 
       {resetModalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-          <div className="w-full max-w-md betlink-card rounded-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto my-auto betlink-card rounded-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
-              <div className="flex items-center gap-2">
-                <KeyRound className="w-5 h-5 text-amber-400" />
-                <h3 className="font-display text-lg font-bold text-white">
+              <div className="flex items-center gap-2 min-w-0">
+                <KeyRound className="w-5 h-5 text-amber-400 shrink-0" />
+                <h3 className="font-display text-base sm:text-lg font-bold text-white truncate">
                   {resetModalMode === 'forgot'
                     ? 'Request Password Reset'
                     : 'Verify Email Reset Token'}
@@ -854,7 +544,7 @@ export function AuthScreen({
                 type="button"
                 onClick={() => setResetModalMode(null)}
                 aria-label="Close password reset dialog"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -929,7 +619,7 @@ export function AuthScreen({
                 </>
               )}
 
-              <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -937,7 +627,7 @@ export function AuthScreen({
                     setResetSuccess(null);
                     setResetModalMode(resetModalMode === 'forgot' ? 'verify' : 'forgot');
                   }}
-                  className="text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
+                  className="text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer py-1.5"
                 >
                   {resetModalMode === 'forgot'
                     ? 'Already have a token?'
@@ -946,7 +636,7 @@ export function AuthScreen({
                 <button
                   type="submit"
                   disabled={resetBusy}
-                  className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                  className="betlink-gold-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {resetBusy
                     ? 'Submitting...'
@@ -961,12 +651,12 @@ export function AuthScreen({
       )}
 
       {privacyModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-          <div className="w-full max-w-lg betlink-card rounded-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto my-auto betlink-card rounded-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-mono-tabular text-sky-300">COMPLIANCE NOTICE</p>
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-base sm:text-lg font-bold text-white">
                   Privacy, POPIA &amp; Promotional Draw Terms
                 </h3>
               </div>
@@ -974,7 +664,7 @@ export function AuthScreen({
                 type="button"
                 onClick={() => setPrivacyModalOpen(false)}
                 aria-label="Close privacy dialog"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

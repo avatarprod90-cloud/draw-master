@@ -51,6 +51,8 @@ import {
 import { BrandLogo } from './BrandLogo.tsx';
 import { CustomerDrawDetail } from './CustomerDrawDetail.tsx';
 import { SmartPoster } from './SmartPoster.tsx';
+import { usePosterTheme } from '../lib/posterTheme.ts';
+import { TicketPackVisual } from './TicketPackVisual.tsx';
 
 type CustomerTabId = 'dashboard' | 'promotions' | 'entries' | 'results';
 
@@ -579,6 +581,7 @@ export function CustomerPortal({
     (p) => p.status === 'active' || p.status === 'upcoming'
   ).length;
   const detailDraw = detailDrawId ? promotions.find((d) => d.id === detailDrawId) ?? null : null;
+  const detailPosterTheme = usePosterTheme(detailDraw?.posterUrl);
   const headerInfo = detailDraw
     ? {
         title: detailDraw.title,
@@ -624,8 +627,18 @@ export function CustomerPortal({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#060E21] border-r border-sky-500/20 text-slate-200">
-      <div className="px-5 py-5 flex items-center justify-between border-b border-sky-500/15">
+    <div
+      style={
+        detailDraw
+          ? { backgroundColor: detailPosterTheme.sidebarBg, borderColor: detailPosterTheme.headerBorder }
+          : undefined
+      }
+      className="flex flex-col h-full bg-[#060E21] border-r border-sky-500/20 text-slate-200 transition-colors duration-300"
+    >
+      <div
+        style={detailDraw ? { borderColor: detailPosterTheme.headerBorder } : undefined}
+        className="px-5 py-5 flex items-center justify-between border-b border-sky-500/15"
+      >
         <BrandLogo size="md" subtitle="PUNTER PORTAL" />
         <button
           type="button"
@@ -646,6 +659,11 @@ export function CustomerPortal({
               key={item.id}
               type="button"
               onClick={() => handleSelectNav(item.id)}
+              style={
+                active && detailDraw
+                  ? { backgroundImage: detailPosterTheme.activeChipBg }
+                  : undefined
+              }
               className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                 active
                   ? 'bg-gradient-to-r from-sky-600/90 to-blue-700/80 text-white shadow-sm'
@@ -653,7 +671,12 @@ export function CustomerPortal({
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-sky-400/80'}`} />
+                <Icon
+                  style={
+                    !active && detailDraw ? { color: detailPosterTheme.primarySoft } : undefined
+                  }
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-sky-400/80'}`}
+                />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge !== undefined && item.badge > 0 && (
@@ -671,14 +694,20 @@ export function CustomerPortal({
             onClick={handleBack}
             className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 shrink-0 text-sky-400/90" />
+            <ArrowLeft
+              style={detailDraw ? { color: detailPosterTheme.primarySoft } : undefined}
+              className="w-4 h-4 shrink-0 text-sky-400/90"
+            />
             <span>Back</span>
           </button>
         </div>
       </nav>
 
-      <div className="p-4 border-t border-sky-500/15 bg-gradient-to-t from-blue-950/60 via-[#071128] to-transparent">
-        <div className="rounded-xl betlink-gold-ring bg-gradient-to-br from-blue-950/75 to-slate-950/90 p-3.5 text-center">
+      <div
+        style={detailDraw ? { borderColor: detailPosterTheme.headerBorder } : undefined}
+        className="p-4 border-t border-sky-500/15 bg-gradient-to-t from-black/30 to-transparent"
+      >
+        <div className="rounded-xl betlink-gold-ring bg-gradient-to-br from-black/40 to-slate-950/90 p-3.5 text-center">
           <p className="font-display text-sm font-extrabold tracking-widest text-gold-3d">
             PLAY · BET · WIN
           </p>
@@ -689,7 +718,17 @@ export function CustomerPortal({
   );
 
   return (
-    <div className="min-h-screen betlink-canvas flex">
+    <div
+      style={
+        detailDraw
+          ? {
+              backgroundColor: detailPosterTheme.canvasBg,
+              backgroundImage: detailPosterTheme.canvasGradient,
+            }
+          : undefined
+      }
+      className="min-h-screen betlink-canvas flex transition-colors duration-300"
+    >
       <aside className="hidden lg:block fixed inset-y-0 left-0 z-30 w-64">{sidebarContent}</aside>
       <div className="hidden lg:block w-64 shrink-0" aria-hidden="true" />
       {mobileOpen && (
@@ -704,25 +743,35 @@ export function CustomerPortal({
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 px-4 sm:px-6 lg:px-8 py-4 border-b border-sky-500/15 bg-[#050C1D]/90 backdrop-blur-md flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header
+          style={
+            detailDraw
+              ? {
+                  backgroundColor: detailPosterTheme.headerBg,
+                  borderColor: detailPosterTheme.headerBorder,
+                }
+              : undefined
+          }
+          className="sticky top-0 z-20 px-3 sm:px-6 lg:px-8 py-3 sm:py-4 border-b border-sky-500/15 bg-[#050C1D]/90 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4 transition-colors duration-300"
+        >
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer"
+              className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-white truncate">
+              <h1 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-white truncate">
                 {headerInfo.title}
               </h1>
-              <p className="text-xs text-slate-400 truncate">{headerInfo.subtitle}</p>
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">{headerInfo.subtitle}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {currentUser?.role === 'customer' && overview && (
               <span
                 className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold ${
@@ -735,27 +784,46 @@ export function CustomerPortal({
                 {overview.customer.kycVerified ? 'KYC Verified' : 'Verified Punter'}
               </span>
             )}
-            <div className="rounded-xl border border-sky-400/55 bg-gradient-to-b from-[#0C214A] via-[#061332] to-[#081A3D] px-3.5 py-2 flex items-center gap-2 shadow-[inset_0_1px_0_rgba(125,211,252,0.35),0_0_16px_rgba(14,165,233,0.18)]">
-              <Wallet className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span className="text-xs font-semibold text-white">Balance:</span>
-              <span className="font-mono-tabular text-sm sm:text-base font-extrabold text-yellow-400 tracking-tight">
+            <div
+              style={
+                detailDraw
+                  ? {
+                      backgroundImage: detailPosterTheme.pillBg,
+                      borderColor: detailPosterTheme.pillBorder,
+                      boxShadow: detailPosterTheme.pillShadow,
+                    }
+                  : undefined
+              }
+              className="rounded-xl border border-sky-400/55 bg-gradient-to-b from-[#0C214A] via-[#061332] to-[#081A3D] px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[40px] flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_1px_0_rgba(125,211,252,0.35),0_0_16px_rgba(14,165,233,0.18)]"
+            >
+              <Wallet
+                style={detailDraw ? { color: detailPosterTheme.accentText } : undefined}
+                className="w-4 h-4 text-yellow-400 shrink-0"
+              />
+              <span className="hidden min-[380px]:inline text-[11px] sm:text-xs font-semibold text-white">
+                Balance:
+              </span>
+              <span
+                style={detailDraw ? { color: detailPosterTheme.accentText } : undefined}
+                className="font-mono-tabular text-xs sm:text-base font-extrabold text-yellow-400 tracking-tight"
+              >
                 R0.00
               </span>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-5">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-4 sm:space-y-5 min-w-0">
           {error && (
             <div
               role="alert"
-              className="rounded-xl bg-red-950/80 border border-red-500/40 px-4 py-3 text-sm text-red-200 flex items-center justify-between gap-4"
+              className="rounded-xl bg-red-950/80 border border-red-500/40 px-3.5 sm:px-4 py-3 text-xs sm:text-sm text-red-200 flex items-start sm:items-center justify-between gap-3"
             >
-              <span>{error}</span>
+              <span className="min-w-0 break-words">{error}</span>
               <button
                 type="button"
                 onClick={() => setError(null)}
-                className="text-xs font-semibold text-red-300 hover:text-white cursor-pointer"
+                className="text-xs font-semibold text-red-300 hover:text-white cursor-pointer shrink-0 py-0.5"
               >
                 Dismiss
               </button>
@@ -763,12 +831,12 @@ export function CustomerPortal({
           )}
 
           {success && (
-            <div className="rounded-xl bg-emerald-950/75 border border-emerald-500/40 px-4 py-3 text-sm text-emerald-200 flex items-center justify-between gap-4">
-              <span>{success}</span>
+            <div className="rounded-xl bg-emerald-950/75 border border-emerald-500/40 px-3.5 sm:px-4 py-3 text-xs sm:text-sm text-emerald-200 flex items-start sm:items-center justify-between gap-3">
+              <span className="min-w-0 break-words">{success}</span>
               <button
                 type="button"
                 onClick={() => setSuccess(null)}
-                className="text-xs font-semibold text-emerald-300 hover:text-white cursor-pointer"
+                className="text-xs font-semibold text-emerald-300 hover:text-white cursor-pointer shrink-0 py-0.5"
               >
                 Dismiss
               </button>
@@ -776,7 +844,7 @@ export function CustomerPortal({
           )}
 
           {loading && !overview ? (
-            <div className="betlink-card rounded-2xl p-10 text-center text-sm text-slate-400">
+            <div className="betlink-card rounded-2xl p-8 sm:p-10 text-center text-sm text-slate-400">
               Loading your DRAWMASTER promotions and draw entries...
             </div>
           ) : detailDraw ? (
@@ -785,6 +853,7 @@ export function CustomerPortal({
               draw={detailDraw}
               currentUser={currentUser}
               initialJoinMode={detailInitialMode}
+              posterTheme={detailPosterTheme}
               onBack={() => setDetailDrawId(null)}
               onAuthenticated={onAuthenticated}
               onRefreshOverview={loadOverview}
@@ -796,55 +865,61 @@ export function CustomerPortal({
           ) : (
             <>
               {activeTab === 'dashboard' && (
-                <div className="space-y-6">
-                  <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
-                        <Calendar className="w-6 h-6 text-sky-400" />
+                <div className="space-y-5 sm:space-y-6">
+                  <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                    <div className="betlink-card rounded-2xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-4 min-w-0">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+                        <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-sky-400" />
                       </div>
-                      <div>
-                        <p className="font-mono-tabular text-2xl font-bold text-white">
+                      <div className="min-w-0">
+                        <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white leading-tight">
                           {String(promotions.length).padStart(2, '0')}
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-[11px] sm:text-xs text-slate-400 leading-snug">
                           Promotional Draws · {activeUpcomingCount} live
                         </p>
                       </div>
                     </div>
 
-                    <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
-                        <Ticket className="w-6 h-6 text-emerald-400" />
+                    <div className="betlink-card rounded-2xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-4 min-w-0">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
+                        <Ticket className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
                       </div>
-                      <div>
-                        <p className="font-mono-tabular text-2xl font-bold text-white">
+                      <div className="min-w-0">
+                        <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white leading-tight">
                           {myEligibleTickets}
                         </p>
-                        <p className="text-xs text-slate-400">My Eligible Tickets</p>
+                        <p className="text-[11px] sm:text-xs text-slate-400 leading-snug">
+                          My Eligible Tickets
+                        </p>
                       </div>
                     </div>
 
-                    <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-amber-500/15 betlink-gold-ring flex items-center justify-center shrink-0">
-                        <Trophy className="w-6 h-6 text-[#f6ca45]" />
+                    <div className="betlink-card rounded-2xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-4 min-w-0">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-500/15 betlink-gold-ring flex items-center justify-center shrink-0">
+                        <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-[#f6ca45]" />
                       </div>
-                      <div>
-                        <p className="font-mono-tabular text-2xl font-bold text-white">
+                      <div className="min-w-0">
+                        <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white leading-tight">
                           {overview?.myEntries.length ?? 0}
                         </p>
-                        <p className="text-xs text-slate-400">My Draw Entries</p>
+                        <p className="text-[11px] sm:text-xs text-slate-400 leading-snug">
+                          My Draw Entries
+                        </p>
                       </div>
                     </div>
 
-                    <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center shrink-0">
-                        <Award className="w-6 h-6 text-purple-400" />
+                    <div className="betlink-card rounded-2xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-4 min-w-0">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center shrink-0">
+                        <Award className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
                       </div>
-                      <div>
-                        <p className="font-mono-tabular text-2xl font-bold text-white">
+                      <div className="min-w-0">
+                        <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white leading-tight">
                           {String(overview?.publicResults.length ?? 0).padStart(2, '0')}
                         </p>
-                        <p className="text-xs text-slate-400">Published Winners</p>
+                        <p className="text-[11px] sm:text-xs text-slate-400 leading-snug">
+                          Published Winners
+                        </p>
                       </div>
                     </div>
                   </section>
@@ -855,10 +930,10 @@ export function CustomerPortal({
                       onMouseEnter={() => setSlidePaused(true)}
                       onMouseLeave={() => setSlidePaused(false)}
                     >
-                      <div className="px-5 py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
+                      <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
                         <div className="flex items-center gap-2.5 flex-wrap">
                           <BrandLogo size="sm" />
-                          <span className="font-display text-xs font-extrabold tracking-[0.22em] text-gold-3d">
+                          <span className="font-display text-[11px] sm:text-xs font-extrabold tracking-[0.2em] sm:tracking-[0.22em] text-gold-3d">
                             LUCKY DRAW CAMPAIGN
                           </span>
                         </div>
@@ -883,7 +958,7 @@ export function CustomerPortal({
                             </button>
                           )}
 
-                          <div className="px-5 py-3 bg-[#050C1D]/90 flex items-center justify-center gap-2 flex-wrap">
+                          <div className="px-4 sm:px-5 py-3 bg-[#050C1D]/90 flex items-center justify-center gap-2 flex-wrap">
                             {slideshowDraws.map((item, idx) => (
                               <button
                                 key={item.id}
@@ -901,8 +976,8 @@ export function CustomerPortal({
                           </div>
                         </>
                       ) : (
-                        <div className="p-6">
-                          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        <div className="p-5 sm:p-6">
+                          <h2 className="font-display text-xl sm:text-3xl font-extrabold text-white tracking-tight">
                             Promotional Draws Showcase
                           </h2>
                           <p className="text-sm text-slate-300 mt-1.5 max-w-xl">
@@ -913,11 +988,11 @@ export function CustomerPortal({
                       )}
                     </div>
 
-                    <div className="lg:col-span-4 betlink-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div className="lg:col-span-4 betlink-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 text-amber-300">
-                            <Clock className="w-5 h-5" />
+                            <Clock className="w-5 h-5 shrink-0" />
                             <h3 className="font-display text-base font-bold text-white">Next Draw</h3>
                           </div>
                           {countdownTarget && (
@@ -927,27 +1002,27 @@ export function CustomerPortal({
                           )}
                         </div>
 
-                        <div className="mt-4 grid grid-cols-4 gap-2 text-center bg-slate-950/75 border border-sky-500/20 rounded-xl p-3">
+                        <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2 text-center bg-slate-950/75 border border-sky-500/20 rounded-xl p-2.5 sm:p-3">
                           <div>
-                            <p className="font-mono-tabular text-2xl font-bold text-white">
+                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
                               {countdown.days}
                             </p>
                             <p className="text-[11px] text-slate-400">Days</p>
                           </div>
                           <div>
-                            <p className="font-mono-tabular text-2xl font-bold text-white">
+                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
                               {countdown.hours}
                             </p>
                             <p className="text-[11px] text-slate-400">Hrs</p>
                           </div>
                           <div>
-                            <p className="font-mono-tabular text-2xl font-bold text-white">
+                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
                               {countdown.minutes}
                             </p>
                             <p className="text-[11px] text-slate-400">Min</p>
                           </div>
                           <div>
-                            <p className="font-mono-tabular text-2xl font-bold text-amber-300">
+                            <p className="font-mono-tabular text-xl sm:text-2xl font-bold text-amber-300">
                               {countdown.seconds}
                             </p>
                             <p className="text-[11px] text-slate-400">Sec</p>
@@ -957,20 +1032,20 @@ export function CustomerPortal({
                         {countdownTarget ? (
                           <div className="mt-4 space-y-2 text-xs">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-slate-400">Campaign:</span>
-                              <span className="font-semibold text-white truncate max-w-[175px]">
+                              <span className="text-slate-400 shrink-0">Campaign:</span>
+                              <span className="font-semibold text-white truncate min-w-0 text-right">
                                 {countdownTarget.title}
                               </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-slate-400">Draw Type:</span>
-                              <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold">
+                              <span className="text-slate-400 shrink-0">Draw Type:</span>
+                              <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold truncate">
                                 {countdownTarget.drawType}
                               </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-slate-400">Draw Date:</span>
-                              <span className="font-mono-tabular font-semibold text-white">
+                              <span className="text-slate-400 shrink-0">Draw Date:</span>
+                              <span className="font-mono-tabular font-semibold text-white text-right">
                                 {formatDrawDateDisplay(
                                   countdownTarget.drawDate,
                                   countdownTarget.drawScheduleMode,
@@ -998,11 +1073,11 @@ export function CustomerPortal({
                     </div>
                   </section>
 
-                  <section className="betlink-card rounded-2xl p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+                  <section className="betlink-card rounded-2xl p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-4">
                       <div>
                         <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
-                          <Trophy className="w-4 h-4 text-amber-400" />
+                          <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
                           <span>Select &amp; Join a Promotional Draw ({promotions.length})</span>
                         </h3>
                         <p className="text-xs text-slate-400 mt-0.5">
@@ -1012,7 +1087,7 @@ export function CustomerPortal({
                       <button
                         type="button"
                         onClick={() => navigateTab('promotions')}
-                        className="text-xs font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 cursor-pointer py-1"
                       >
                         <span>View All Draws ({promotions.length})</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1026,103 +1101,202 @@ export function CustomerPortal({
                         </p>
                       </div>
                     ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400">
-                              <th className="py-2.5 pr-3">Draw Name</th>
-                              <th className="py-2.5 px-3">Type</th>
-                              <th className="py-2.5 px-3">Status</th>
-                              <th className="py-2.5 px-3">Start Date</th>
-                              <th className="py-2.5 px-3">Close Date</th>
-                              <th className="py-2.5 px-3">Draw Date</th>
-                              <th className="py-2.5 pl-3 text-right">Actions</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-800/70 text-xs">
-                            {promotions.map((draw) => {
-                              const badge = STATUS_BADGES[draw.status];
-                              const joinable = isDrawJoinable(draw.status);
-                              return (
-                                <tr
-                                  key={draw.id}
-                                  onClick={() => openDrawDetail(draw, 'buy')}
-                                  className="hover:bg-slate-900/50 transition-colors cursor-pointer"
-                                >
-                                  <td className="py-3 pr-3 font-semibold text-white">
-                                    <div className="truncate max-w-[200px]">{draw.title}</div>
-                                    <div className="text-[11px] font-mono-tabular text-slate-400">
-                                      {draw.campaignCode}
-                                    </div>
-                                  </td>
-                                  <td className="py-3 px-3 text-slate-300 whitespace-nowrap">
-                                    {draw.drawType}
-                                  </td>
-                                  <td className="py-3 px-3 whitespace-nowrap">
-                                    <span
-                                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${badge.className}`}
-                                    >
-                                      {badge.label}
-                                    </span>
-                                  </td>
-                                  <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
-                                    {formatDate(draw.startDate)}
-                                  </td>
-                                  <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
-                                    {formatDate(draw.closeDate)}
-                                  </td>
-                                  <td className="py-3 px-3 font-mono-tabular text-amber-300 whitespace-nowrap">
-                                    {formatDrawDateDisplay(
-                                      draw.drawDate,
-                                      draw.drawScheduleMode,
-                                      draw.drawWeekdays
-                                    )}
-                                  </td>
-                                  <td
-                                    className="py-3 pl-3 text-right whitespace-nowrap"
-                                    onClick={(e) => e.stopPropagation()}
+                      <>
+                        <div className="md:hidden space-y-3">
+                          {promotions.map((draw) => {
+                            const badge = STATUS_BADGES[draw.status];
+                            const joinable = isDrawJoinable(draw.status);
+                            return (
+                              <div
+                                key={draw.id}
+                                onClick={() => openDrawDetail(draw, 'buy')}
+                                className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 space-y-3 cursor-pointer hover:border-sky-500/40 transition-colors"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="font-semibold text-sm text-white break-words">
+                                      {draw.title}
+                                    </p>
+                                    <p className="text-[11px] font-mono-tabular text-slate-400 mt-0.5">
+                                      {draw.campaignCode} · {draw.drawType}
+                                    </p>
+                                  </div>
+                                  <span
+                                    className={`px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${badge.className}`}
                                   >
-                                    <div className="inline-flex items-center justify-end gap-2">
-                                      {draw.myEntry && (
-                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200">
-                                          <CircleCheck className="w-3 h-3" />
-                                          {draw.myEntry.ticketCount}
-                                        </span>
+                                    {badge.label}
+                                  </span>
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-2 text-[11px] rounded-lg bg-slate-900/70 border border-slate-800/80 p-2.5">
+                                  <div className="min-w-0">
+                                    <span className="text-slate-400 block">Start</span>
+                                    <span className="font-mono-tabular text-slate-200 font-semibold">
+                                      {formatDate(draw.startDate)}
+                                    </span>
+                                  </div>
+                                  <div className="min-w-0">
+                                    <span className="text-slate-400 block">Close</span>
+                                    <span className="font-mono-tabular text-slate-200 font-semibold">
+                                      {formatDate(draw.closeDate)}
+                                    </span>
+                                  </div>
+                                  <div className="min-w-0 text-right">
+                                    <span className="text-slate-400 block">Draw</span>
+                                    <span className="font-mono-tabular text-amber-300 font-semibold break-words">
+                                      {formatDrawDateDisplay(
+                                        draw.drawDate,
+                                        draw.drawScheduleMode,
+                                        draw.drawWeekdays
                                       )}
-                                      <button
-                                        type="button"
-                                        onClick={() => setRulesModalDraw(draw)}
-                                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div
+                                  className="flex flex-wrap items-center justify-between gap-2 pt-1"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <div className="flex items-center gap-2">
+                                    {draw.myEntry && (
+                                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200">
+                                        <CircleCheck className="w-3 h-3" />
+                                        {draw.myEntry.ticketCount} tickets
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2 ml-auto">
+                                    <button
+                                      type="button"
+                                      onClick={() => setRulesModalDraw(draw)}
+                                      className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                                    >
+                                      Rules
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={!joinable}
+                                      onClick={() => openDrawDetail(draw, 'buy')}
+                                      className={`px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                                        joinable
+                                          ? 'betlink-gold-btn'
+                                          : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                      }`}
+                                    >
+                                      <Ticket className="w-3.5 h-3.5" />
+                                      <span>
+                                        {joinable
+                                          ? draw.myEntry
+                                            ? 'Add / Scan'
+                                            : 'Select & Join'
+                                          : 'Closed'}
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="hidden md:block overflow-x-auto">
+                          <table className="w-full text-left border-collapse">
+                            <thead>
+                              <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400">
+                                <th className="py-2.5 pr-3">Draw Name</th>
+                                <th className="py-2.5 px-3">Type</th>
+                                <th className="py-2.5 px-3">Status</th>
+                                <th className="py-2.5 px-3">Start Date</th>
+                                <th className="py-2.5 px-3">Close Date</th>
+                                <th className="py-2.5 px-3">Draw Date</th>
+                                <th className="py-2.5 pl-3 text-right">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-800/70 text-xs">
+                              {promotions.map((draw) => {
+                                const badge = STATUS_BADGES[draw.status];
+                                const joinable = isDrawJoinable(draw.status);
+                                return (
+                                  <tr
+                                    key={draw.id}
+                                    onClick={() => openDrawDetail(draw, 'buy')}
+                                    className="hover:bg-slate-900/50 transition-colors cursor-pointer"
+                                  >
+                                    <td className="py-3 pr-3 font-semibold text-white">
+                                      <div className="truncate max-w-[200px]">{draw.title}</div>
+                                      <div className="text-[11px] font-mono-tabular text-slate-400">
+                                        {draw.campaignCode}
+                                      </div>
+                                    </td>
+                                    <td className="py-3 px-3 text-slate-300 whitespace-nowrap">
+                                      {draw.drawType}
+                                    </td>
+                                    <td className="py-3 px-3 whitespace-nowrap">
+                                      <span
+                                        className={`px-2 py-0.5 rounded text-[11px] font-semibold ${badge.className}`}
                                       >
-                                        Rules
-                                      </button>
-                                      <button
-                                        type="button"
-                                        disabled={!joinable}
-                                        onClick={() => openDrawDetail(draw, 'buy')}
-                                        className={`px-3 py-1 rounded text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 ${
-                                          joinable
-                                            ? 'betlink-gold-btn'
-                                            : 'bg-slate-800 text-slate-400 border border-slate-700'
-                                        }`}
-                                      >
-                                        <Ticket className="w-3.5 h-3.5" />
-                                        <span>
-                                          {joinable
-                                            ? draw.myEntry
-                                              ? 'Add / Scan'
-                                              : 'Select & Join'
-                                            : 'Closed'}
-                                        </span>
-                                      </button>
-                                    </div>
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
+                                        {badge.label}
+                                      </span>
+                                    </td>
+                                    <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
+                                      {formatDate(draw.startDate)}
+                                    </td>
+                                    <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
+                                      {formatDate(draw.closeDate)}
+                                    </td>
+                                    <td className="py-3 px-3 font-mono-tabular text-amber-300 whitespace-nowrap">
+                                      {formatDrawDateDisplay(
+                                        draw.drawDate,
+                                        draw.drawScheduleMode,
+                                        draw.drawWeekdays
+                                      )}
+                                    </td>
+                                    <td
+                                      className="py-3 pl-3 text-right whitespace-nowrap"
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <div className="inline-flex items-center justify-end gap-2">
+                                        {draw.myEntry && (
+                                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200">
+                                            <CircleCheck className="w-3 h-3" />
+                                            {draw.myEntry.ticketCount}
+                                          </span>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() => setRulesModalDraw(draw)}
+                                          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                                        >
+                                          Rules
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={!joinable}
+                                          onClick={() => openDrawDetail(draw, 'buy')}
+                                          className={`px-3 py-1 rounded text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 ${
+                                            joinable
+                                              ? 'betlink-gold-btn'
+                                              : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                          }`}
+                                        >
+                                          <Ticket className="w-3.5 h-3.5" />
+                                          <span>
+                                            {joinable
+                                              ? draw.myEntry
+                                                ? 'Add / Scan'
+                                                : 'Select & Join'
+                                              : 'Closed'}
+                                          </span>
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
                     )}
                   </section>
                 </div>
@@ -1132,7 +1306,7 @@ export function CustomerPortal({
                 <section className="space-y-4">
                   {promotions.length > 0 && (
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-950/80 border border-slate-800">
+                      <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950/80 border border-slate-800 overflow-x-auto max-w-full">
                         {(
                           [
                             { id: 'all', label: 'All Draws' },
@@ -1145,7 +1319,7 @@ export function CustomerPortal({
                             key={tab.id}
                             type="button"
                             onClick={() => setPromoFilter(tab.id)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                               promoFilter === tab.id
                                 ? 'bg-sky-600 text-white'
                                 : 'text-slate-400 hover:text-white'
@@ -1166,7 +1340,7 @@ export function CustomerPortal({
                   )}
 
                   {promotions.length === 0 ? (
-                    <div className="betlink-card rounded-2xl p-10 text-center space-y-2">
+                    <div className="betlink-card rounded-2xl p-8 sm:p-10 text-center space-y-2">
                       <Trophy className="w-10 h-10 text-slate-600 mx-auto" />
                       <h2 className="font-display text-lg font-bold text-white">
                         No Promotional Draws Available Yet
@@ -1177,7 +1351,7 @@ export function CustomerPortal({
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
                       {promotions
                         .filter((p) => promoFilter === 'all' || p.status === promoFilter)
                         .map((promo) => {
@@ -1200,23 +1374,23 @@ export function CustomerPortal({
                                   badgeText={promo.campaignCode}
                                   variant="card"
                                 />
-                                <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-2">
+                                <div className="absolute top-2.5 left-2.5 right-2.5 z-30 flex items-center justify-between gap-2">
                                   <span
-                                    className={`px-2.5 py-0.5 rounded-md text-xs font-semibold ${badge.className}`}
+                                    className={`px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-semibold ${badge.className}`}
                                   >
                                     {badge.label}
                                   </span>
-                                  <span className="px-2 py-0.5 rounded-md text-xs font-mono-tabular bg-slate-950/90 text-sky-300 border border-slate-700/70">
+                                  <span className="px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-mono-tabular bg-slate-950/90 text-sky-300 border border-slate-700/70">
                                     {promo.campaignCode}
                                   </span>
                                 </div>
                               </div>
 
-                              <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                                <div className="grid grid-cols-3 gap-2 text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-3">
-                                  <div>
+                              <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
+                                <div className="grid grid-cols-3 gap-2 text-[11px] sm:text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-2.5 sm:p-3">
+                                  <div className="min-w-0">
                                     <span className="text-slate-400 block">Selected Day</span>
-                                    <span className="text-amber-300 font-mono-tabular font-semibold">
+                                    <span className="text-amber-300 font-mono-tabular font-semibold break-words">
                                       {formatDrawDateDisplay(
                                         promo.drawDate,
                                         promo.drawScheduleMode,
@@ -1224,14 +1398,14 @@ export function CustomerPortal({
                                       )}
                                     </span>
                                   </div>
-                                  <div>
+                                  <div className="min-w-0">
                                     <span className="text-slate-400 block">Cycle Closes</span>
                                     <span className="text-slate-100 font-mono-tabular font-semibold">
                                       {formatDate(promo.closeDate)}
                                     </span>
                                   </div>
-                                  <div className="text-right">
-                                    <span className="text-slate-400 block">
+                                  <div className="min-w-0 text-right">
+                                    <span className="text-slate-400 block truncate">
                                       {getDrawEntryBadge(promo).label}
                                     </span>
                                     <span className="text-emerald-300 font-mono-tabular font-semibold">
@@ -1264,85 +1438,148 @@ export function CustomerPortal({
 
               {activeTab === 'entries' && (
                 <section className="betlink-card rounded-2xl overflow-hidden">
-                  <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                  <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between gap-2">
                     <h2 className="font-display text-base font-bold text-white">
                       My Promotional Draw Entries
                     </h2>
-                    <span className="text-xs text-slate-400 font-mono-tabular">
+                    <span className="text-xs text-slate-400 font-mono-tabular shrink-0">
                       {overview?.myEntries.length ?? 0} records
                     </span>
                   </div>
                   {overview && overview.myEntries.length === 0 ? (
-                    <div className="p-10 text-center text-sm text-slate-400">
+                    <div className="p-8 sm:p-10 text-center text-sm text-slate-400">
                       You have not entered any promotional draws yet. Select an active promotion to
                       register your entry.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
-                          <tr>
-                            <th className="px-4 py-3">Campaign</th>
-                            <th className="px-4 py-3">Ticket Ref</th>
-                            <th className="px-4 py-3">Tickets</th>
-                            <th className="px-4 py-3">Eligibility</th>
-                            <th className="px-4 py-3">Draw Date</th>
-                            <th className="px-4 py-3">Outcome</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-800/70">
-                          {overview?.myEntries.map((entry) => (
-                            <tr key={entry.id} className="hover:bg-slate-900/40">
-                              <td className="px-4 py-3">
-                                <p className="font-semibold text-white">{entry.drawTitle}</p>
-                                <p className="text-xs text-slate-400 font-mono-tabular">
+                    <>
+                      <div className="md:hidden divide-y divide-slate-800/70">
+                        {overview?.myEntries.map((entry) => (
+                          <div key={entry.id} className="p-4 space-y-2.5 text-xs">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="font-semibold text-sm text-white break-words">
+                                  {entry.drawTitle}
+                                </p>
+                                <p className="text-[11px] text-slate-400 font-mono-tabular mt-0.5">
                                   {entry.campaignCode} · {entry.cycleLabel}
                                 </p>
-                              </td>
-                              <td className="px-4 py-3 font-mono-tabular text-sky-300 text-xs">
-                                {entry.externalRef}
-                              </td>
-                              <td className="px-4 py-3 font-mono-tabular font-semibold text-white">
-                                {entry.ticketCount}
-                              </td>
-                              <td className="px-4 py-3">
-                                {entry.eligible ? (
-                                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
-                                    Eligible
-                                  </span>
-                                ) : (
-                                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-red-950/80 text-red-300 border border-red-500/40">
-                                    Ineligible
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-4 py-3 font-mono-tabular text-xs text-slate-300">
-                                {formatDate(entry.drawDate)}
-                              </td>
-                              <td className="px-4 py-3">
-                                {entry.isWinner ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold">
-                                    <Award className="w-3.5 h-3.5" />
-                                    Confirmed Winner
-                                  </span>
-                                ) : (
-                                  <span className="text-xs text-slate-400 capitalize">
-                                    Draw {entry.drawStatus}
-                                  </span>
-                                )}
-                              </td>
+                              </div>
+                              {entry.eligible ? (
+                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 shrink-0">
+                                  Eligible
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-red-950/80 text-red-300 border border-red-500/40 shrink-0">
+                                  Ineligible
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 p-2.5">
+                              <div className="min-w-0">
+                                <span className="text-slate-400 block text-[10px]">Ticket Ref</span>
+                                <span className="font-mono-tabular text-sky-300 font-semibold break-all">
+                                  {entry.externalRef}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-slate-400 block text-[10px]">Tickets</span>
+                                <span className="font-mono-tabular text-white font-semibold">
+                                  {entry.ticketCount}
+                                </span>
+                              </div>
+                              <div className="text-right">
+                                <span className="text-slate-400 block text-[10px]">Draw Date</span>
+                                <span className="font-mono-tabular text-slate-300">
+                                  {formatDate(entry.drawDate)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between pt-0.5">
+                              <span className="text-slate-400">Outcome</span>
+                              {entry.isWinner ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">
+                                  <Award className="w-3.5 h-3.5" />
+                                  Confirmed Winner
+                                </span>
+                              ) : (
+                                <span className="text-slate-300 capitalize">
+                                  Draw {entry.drawStatus}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+                            <tr>
+                              <th className="px-4 py-3">Campaign</th>
+                              <th className="px-4 py-3">Ticket Ref</th>
+                              <th className="px-4 py-3">Tickets</th>
+                              <th className="px-4 py-3">Eligibility</th>
+                              <th className="px-4 py-3">Draw Date</th>
+                              <th className="px-4 py-3">Outcome</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                          </thead>
+                          <tbody className="divide-y divide-slate-800/70">
+                            {overview?.myEntries.map((entry) => (
+                              <tr key={entry.id} className="hover:bg-slate-900/40">
+                                <td className="px-4 py-3">
+                                  <p className="font-semibold text-white">{entry.drawTitle}</p>
+                                  <p className="text-xs text-slate-400 font-mono-tabular">
+                                    {entry.campaignCode} · {entry.cycleLabel}
+                                  </p>
+                                </td>
+                                <td className="px-4 py-3 font-mono-tabular text-sky-300 text-xs">
+                                  {entry.externalRef}
+                                </td>
+                                <td className="px-4 py-3 font-mono-tabular font-semibold text-white">
+                                  {entry.ticketCount}
+                                </td>
+                                <td className="px-4 py-3">
+                                  {entry.eligible ? (
+                                    <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+                                      Eligible
+                                    </span>
+                                  ) : (
+                                    <span className="px-2 py-0.5 rounded text-xs font-semibold bg-red-950/80 text-red-300 border border-red-500/40">
+                                      Ineligible
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3 font-mono-tabular text-xs text-slate-300">
+                                  {formatDate(entry.drawDate)}
+                                </td>
+                                <td className="px-4 py-3">
+                                  {entry.isWinner ? (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold">
+                                      <Award className="w-3.5 h-3.5" />
+                                      Confirmed Winner
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs text-slate-400 capitalize">
+                                      Draw {entry.drawStatus}
+                                    </span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
                   )}
                 </section>
               )}
 
               {activeTab === 'results' && (
                 <section className="betlink-card rounded-2xl overflow-hidden">
-                  <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                  <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between">
                     <div>
                       <h2 className="font-display text-base font-bold text-white">
                         Audited &amp; Finalized Draw Winners
@@ -1354,53 +1591,93 @@ export function CustomerPortal({
                     </div>
                   </div>
                   {overview && overview.publicResults.length === 0 ? (
-                    <div className="p-10 text-center text-sm text-slate-400">
+                    <div className="p-8 sm:p-10 text-center text-sm text-slate-400">
                       No finalized winners have been published yet.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
-                          <tr>
-                            <th className="px-4 py-3">Campaign</th>
-                            <th className="px-4 py-3">Prize</th>
-                            <th className="px-4 py-3">Winner (Masked)</th>
-                            <th className="px-4 py-3">Finalized</th>
-                            <th className="px-4 py-3">Audit Receipt</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-800/70">
-                          {overview?.publicResults.map((res) => (
-                            <tr key={res.id} className="hover:bg-slate-900/40">
-                              <td className="px-4 py-3">
-                                <p className="font-semibold text-white">{res.drawTitle}</p>
-                                <p className="text-xs text-slate-400 font-mono-tabular">
+                    <>
+                      <div className="md:hidden divide-y divide-slate-800/70">
+                        {overview?.publicResults.map((res) => (
+                          <div key={res.id} className="p-4 space-y-2 text-xs">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="font-semibold text-sm text-white break-words">
+                                  {res.drawTitle}
+                                </p>
+                                <p className="text-[11px] text-slate-400 font-mono-tabular">
                                   {res.campaignCode} · {res.cycleLabel}
                                 </p>
-                              </td>
-                              <td className="px-4 py-3">
-                                <p className="text-white font-medium">{res.prizeTitle}</p>
-                                <p className="text-xs font-mono-tabular text-amber-300 font-semibold">
-                                  {res.prizeValue}
-                                </p>
-                              </td>
-                              <td className="px-4 py-3 text-slate-200">
+                              </div>
+                              <span className="font-mono-tabular text-amber-300 font-bold shrink-0">
+                                {res.prizeValue}
+                              </span>
+                            </div>
+
+                            <p className="text-slate-200 font-medium">{res.prizeTitle}</p>
+
+                            <div className="rounded-lg bg-slate-950/60 border border-slate-800/80 p-2.5 flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-slate-200">
                                 {res.winnerDisplay}{' '}
-                                <span className="text-xs text-slate-400 font-mono-tabular">
+                                <span className="text-slate-400 font-mono-tabular">
                                   ({res.entrantRef})
                                 </span>
-                              </td>
-                              <td className="px-4 py-3 text-xs font-mono-tabular text-slate-300">
+                              </span>
+                              <span className="font-mono-tabular text-slate-400 text-[11px]">
                                 {formatDateTime(res.finalizedAt)}
-                              </td>
-                              <td className="px-4 py-3 font-mono-tabular text-xs text-sky-300">
-                                {res.auditReceiptHash.slice(0, 16)}…
-                              </td>
+                              </span>
+                            </div>
+
+                            <p className="font-mono-tabular text-[11px] text-sky-300 break-all">
+                              Receipt: {res.auditReceiptHash.slice(0, 16)}…
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+                            <tr>
+                              <th className="px-4 py-3">Campaign</th>
+                              <th className="px-4 py-3">Prize</th>
+                              <th className="px-4 py-3">Winner (Masked)</th>
+                              <th className="px-4 py-3">Finalized</th>
+                              <th className="px-4 py-3">Audit Receipt</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                          </thead>
+                          <tbody className="divide-y divide-slate-800/70">
+                            {overview?.publicResults.map((res) => (
+                              <tr key={res.id} className="hover:bg-slate-900/40">
+                                <td className="px-4 py-3">
+                                  <p className="font-semibold text-white">{res.drawTitle}</p>
+                                  <p className="text-xs text-slate-400 font-mono-tabular">
+                                    {res.campaignCode} · {res.cycleLabel}
+                                  </p>
+                                </td>
+                                <td className="px-4 py-3">
+                                  <p className="text-white font-medium">{res.prizeTitle}</p>
+                                  <p className="text-xs font-mono-tabular text-amber-300 font-semibold">
+                                    {res.prizeValue}
+                                  </p>
+                                </td>
+                                <td className="px-4 py-3 text-slate-200">
+                                  {res.winnerDisplay}{' '}
+                                  <span className="text-xs text-slate-400 font-mono-tabular">
+                                    ({res.entrantRef})
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3 text-xs font-mono-tabular text-slate-300">
+                                  {formatDateTime(res.finalizedAt)}
+                                </td>
+                                <td className="px-4 py-3 font-mono-tabular text-xs text-sky-300">
+                                  {res.auditReceiptHash.slice(0, 16)}…
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
                   )}
                 </section>
               )}
@@ -1414,16 +1691,16 @@ export function CustomerPortal({
           role="dialog"
           aria-modal="true"
           aria-label="Join promotional draw"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs overflow-y-auto"
         >
           <canvas ref={canvasRef} className="hidden" />
-          <div className="w-full max-w-lg betlink-card rounded-2xl p-6 space-y-4 my-auto border border-sky-400/35">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto betlink-card rounded-2xl p-4 sm:p-6 space-y-4 my-auto border border-sky-400/35">
             <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-mono-tabular text-amber-300">
                   SELECT &amp; JOIN DRAW
                 </p>
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-base sm:text-lg font-bold text-white">
                   Scan Ticket / Voucher or Buy Ticket
                 </h3>
               </div>
@@ -1431,7 +1708,7 @@ export function CustomerPortal({
                 type="button"
                 onClick={closeJoinModal}
                 aria-label="Close join draw dialog"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1491,21 +1768,21 @@ export function CustomerPortal({
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950/85 border border-slate-800">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 p-1 rounded-xl bg-slate-950/85 border border-slate-800">
                   <button
                     type="button"
                     onClick={() => {
                       setJoinMode('scan');
                       setBuyError(null);
                     }}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`py-2.5 sm:py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                       joinMode === 'scan'
                         ? 'betlink-gold-btn'
                         : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                     }`}
                   >
-                    <QrCode className="w-4 h-4" />
-                    <span>Scan Ticket / Voucher</span>
+                    <QrCode className="w-4 h-4 shrink-0" />
+                    <span className="truncate">Scan Ticket / Voucher</span>
                   </button>
                   <button
                     type="button"
@@ -1514,14 +1791,14 @@ export function CustomerPortal({
                       setJoinMode('buy');
                       setScanError(null);
                     }}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`py-2.5 sm:py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                       joinMode === 'buy'
                         ? 'betlink-gold-btn'
                         : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                     }`}
                   >
-                    <Ticket className="w-4 h-4" />
-                    <span>Buy Ticket</span>
+                    <Ticket className="w-4 h-4 shrink-0" />
+                    <span className="truncate">Buy Ticket</span>
                   </button>
                 </div>
 
@@ -1568,24 +1845,24 @@ export function CustomerPortal({
                         <button
                           type="button"
                           onClick={stopCamera}
-                          className="py-2 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="py-2.5 sm:py-2 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <CameraOff className="w-4 h-4" />
+                          <CameraOff className="w-4 h-4 shrink-0" />
                           <span>Stop Camera</span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={handleStartCamera}
-                          className="betlink-blue-btn py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="betlink-blue-btn py-2.5 sm:py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <Camera className="w-4 h-4" />
+                          <Camera className="w-4 h-4 shrink-0" />
                           <span>Start Camera</span>
                         </button>
                       )}
 
-                      <label className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                        <ImageUp className="w-4 h-4 text-amber-400" />
+                      <label className="py-2.5 sm:py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <ImageUp className="w-4 h-4 text-amber-400 shrink-0" />
                         <span>Scan Image</span>
                         <input
                           type="file"
@@ -1666,11 +1943,11 @@ export function CustomerPortal({
                         </div>
                       )}
 
-                      <div className="flex items-center justify-end gap-3 pt-1">
+                      <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
                         <button
                           type="button"
                           onClick={closeJoinModal}
-                          className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                          className="px-3.5 py-2.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
                         >
                           {scanResult?.eligible ? 'Done' : 'Cancel'}
                         </button>
@@ -1681,7 +1958,7 @@ export function CustomerPortal({
                               closeJoinModal();
                               navigateTab('entries');
                             }}
-                            className="betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+                            className="betlink-blue-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer"
                           >
                             View My Entries
                           </button>
@@ -1689,7 +1966,7 @@ export function CustomerPortal({
                           <button
                             type="submit"
                             disabled={scanVerifying}
-                            className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                            className="betlink-gold-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
                           >
                             {scanVerifying ? 'Joining...' : 'Verify & Join Draw'}
                           </button>
@@ -1712,7 +1989,7 @@ export function CustomerPortal({
                             key={qty}
                             type="button"
                             onClick={() => setBuyTicketCount(qty)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-mono-tabular border cursor-pointer transition-colors ${
+                            className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold font-mono-tabular border cursor-pointer transition-colors ${
                               buyTicketCount === qty
                                 ? 'bg-sky-600 border-sky-400 text-white'
                                 : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
@@ -1733,7 +2010,7 @@ export function CustomerPortal({
                               Math.min(100, Math.max(1, Number(e.target.value) || 1))
                             )
                           }
-                          className="w-24 rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-sm text-white font-mono-tabular focus:outline-none focus:border-amber-400"
+                          className="w-24 rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 sm:py-1.5 text-sm text-white font-mono-tabular focus:outline-none focus:border-amber-400"
                         />
                       </div>
                     </div>
@@ -1773,6 +2050,8 @@ export function CustomerPortal({
                       </div>
                     </div>
 
+                    {!buyReceipt && <TicketPackVisual count={buyTicketCount} compact />}
+
                     {buyError && (
                       <div
                         role="alert"
@@ -1809,11 +2088,11 @@ export function CustomerPortal({
                       </div>
                     )}
 
-                    <div className="flex items-center justify-end gap-3 pt-1">
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
                       <button
                         type="button"
                         onClick={closeJoinModal}
-                        className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                        className="px-3.5 py-2.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
                       >
                         {buyReceipt ? 'Done' : 'Cancel'}
                       </button>
@@ -1824,7 +2103,7 @@ export function CustomerPortal({
                             closeJoinModal();
                             navigateTab('entries');
                           }}
-                          className="betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+                          className="betlink-blue-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold cursor-pointer"
                         >
                           View My Entries
                         </button>
@@ -1832,7 +2111,7 @@ export function CustomerPortal({
                         <button
                           type="submit"
                           disabled={buyingTicket}
-                          className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                          className="betlink-gold-btn px-4 py-2.5 sm:py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                         >
                           <Ticket className="w-4 h-4" />
                           <span>
@@ -1852,14 +2131,14 @@ export function CustomerPortal({
       )}
 
       {rulesModalDraw && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-          <div className="w-full max-w-lg betlink-card rounded-2xl p-6 space-y-4">
-            <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-3">
-              <div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto my-auto betlink-card rounded-2xl p-4 sm:p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+              <div className="min-w-0">
                 <p className="text-xs font-mono-tabular text-sky-300">
                   {rulesModalDraw.campaignCode}
                 </p>
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-base sm:text-lg font-bold text-white">
                   {rulesModalDraw.title} · Official Rules
                 </h3>
               </div>
@@ -1867,19 +2146,19 @@ export function CustomerPortal({
                 type="button"
                 onClick={() => setRulesModalDraw(null)}
                 aria-label="Close rules dialog"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="max-h-72 overflow-y-auto text-sm text-slate-200 whitespace-pre-wrap leading-relaxed bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+            <div className="max-h-72 overflow-y-auto text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 sm:p-4">
               {rulesModalDraw.rules}
             </div>
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => setRulesModalDraw(null)}
-                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                className="px-4 py-2.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
               >
                 Close
               </button>

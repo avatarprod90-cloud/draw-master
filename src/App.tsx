@@ -17,8 +17,9 @@ import type {
 import { ApiError, ROLE_LABELS, api, canEditRole, isAdminRole, setAuthToken } from './lib/api.ts';
 import { AuthScreen, type AdminPortalTab } from './components/AuthScreen.tsx';
 import { CustomerPortal } from './components/CustomerPortal.tsx';
-import { DrawDetailView } from './components/DrawDetailView.tsx';
+import { CustomerDrawDetail } from './components/CustomerDrawDetail.tsx';
 import { CreateEditDrawModal, NextCyclePreviewModal } from './components/DrawModals.tsx';
+import { usePosterTheme } from './lib/posterTheme.ts';
 import {
   AuditLogsView,
   CustomersView,
@@ -99,6 +100,7 @@ export default function App() {
   const [viewingDraw, setViewingDraw] = useState<Draw | null>(null);
   const [nextCycleSourceDraw, setNextCycleSourceDraw] = useState<Draw | null>(null);
   const [creatingBackup, setCreatingBackup] = useState(false);
+  const detailPosterTheme = usePosterTheme(viewingDraw?.posterUrl);
 
   const refreshAuthStatus = useCallback(async (withRetry = false) => {
     const maxAttempts = withRetry ? 8 : 1;
@@ -179,6 +181,7 @@ export default function App() {
     }
     setAuthToken(null);
     setCurrentUser(null);
+    setViewingDraw(null);
     setVerifiedEntryContext(null);
     setDashboardSummary(null);
     setDraws([]);
@@ -277,6 +280,7 @@ export default function App() {
           authStatus={authStatus}
           onAuthenticated={(user) => {
             setAdminSlideOpen(false);
+            setViewingDraw(null);
             setVerifiedEntryContext(null);
             setCurrentUser(user);
             setActiveSection('dashboard');
@@ -299,7 +303,12 @@ export default function App() {
     (n) => n.status === 'due' || n.status === 'previewed'
   ).length;
   const pendingWinnersCount = dashboardSummary?.metrics.pendingApprovals ?? 0;
-  const headerInfo = SECTION_HEADERS[activeSection];
+  const headerInfo = viewingDraw
+    ? {
+        title: viewingDraw.title,
+        subtitle: `${viewingDraw.campaignCode} · Promotional draw details, eligibility, and ticket entry`,
+      }
+    : SECTION_HEADERS[activeSection];
 
   const modals = (
     <>
@@ -337,35 +346,22 @@ export default function App() {
     </>
   );
 
-  if (viewingDraw) {
-    return (
-      <>
-        <DrawDetailView
-          draw={viewingDraw}
-          currentUser={currentUser}
-          dueCyclesCount={dueCyclesCount}
-          onBack={() => setViewingDraw(null)}
-          onOpenSchedule={() => {
-            setViewingDraw(null);
-            setActiveSection('schedule');
-          }}
-          onEdit={(draw) => {
-            setEditingDraw(draw);
-            setDrawModalOpen(true);
-          }}
-          onTransition={handleTransition}
-          onPreviewNextCycle={(draw) => setNextCycleSourceDraw(draw)}
-        />
-        {modals}
-      </>
-    );
-  }
-
   return (
-    <div className="min-h-screen betlink-canvas flex">
+    <div
+      style={
+        viewingDraw
+          ? {
+              backgroundColor: detailPosterTheme.canvasBg,
+              backgroundImage: detailPosterTheme.canvasGradient,
+            }
+          : undefined
+      }
+      className="min-h-screen betlink-canvas flex transition-colors duration-300"
+    >
       <Sidebar
         activeSection={activeSection}
         onNavigate={(id) => {
+          setViewingDraw(null);
           setActiveSection(id);
           setErrorBanner(null);
           setSuccessBanner(null);
@@ -376,28 +372,39 @@ export default function App() {
         pendingWinnersCount={pendingWinnersCount}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
+        posterTheme={viewingDraw ? detailPosterTheme : undefined}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 px-4 sm:px-6 lg:px-8 py-4 border-b border-sky-500/15 bg-[#050C1D]/90 backdrop-blur-md flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header
+          style={
+            viewingDraw
+              ? {
+                  backgroundColor: detailPosterTheme.headerBg,
+                  borderColor: detailPosterTheme.headerBorder,
+                }
+              : undefined
+          }
+          className="sticky top-0 z-20 px-3 sm:px-6 lg:px-8 py-3 sm:py-4 border-b border-sky-500/15 bg-[#050C1D]/90 backdrop-blur-md flex items-center justify-between gap-2.5 sm:gap-4 transition-colors duration-300"
+        >
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer"
+              className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-white truncate">
+              <h1 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-white truncate">
                 {headerInfo.title}
               </h1>
-              <p className="text-xs text-slate-400 truncate">{headerInfo.subtitle}</p>
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">{headerInfo.subtitle}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {canCreate && (
               <button
                 type="button"
@@ -411,8 +418,8 @@ export default function App() {
                 <span>Create New Draw</span>
               </button>
             )}
-            <div className="flex items-center gap-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 px-3 py-1.5">
-              <CircleUserRound className="w-6 h-6 text-sky-400 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 px-2.5 sm:px-3 py-1.5 min-h-[40px]">
+              <CircleUserRound className="w-5 h-5 sm:w-6 sm:h-6 text-sky-400 shrink-0" />
               <div className="text-left hidden sm:block">
                 <p className="text-xs font-semibold text-white leading-tight">
                   {currentUser.fullName}
@@ -425,17 +432,17 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-5">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-4 sm:space-y-5 min-w-0">
           {errorBanner && (
             <div
               role="alert"
-              className="rounded-xl bg-red-950/80 border border-red-500/40 px-4 py-3 text-sm text-red-200 flex items-center justify-between gap-4"
+              className="rounded-xl bg-red-950/80 border border-red-500/40 px-3.5 sm:px-4 py-3 text-xs sm:text-sm text-red-200 flex items-start sm:items-center justify-between gap-3"
             >
-              <span>{errorBanner}</span>
+              <span className="min-w-0 break-words">{errorBanner}</span>
               <button
                 type="button"
                 onClick={() => setErrorBanner(null)}
-                className="text-xs font-semibold text-red-300 hover:text-white cursor-pointer"
+                className="text-xs font-semibold text-red-300 hover:text-white cursor-pointer shrink-0 py-0.5"
               >
                 Dismiss
               </button>
@@ -443,95 +450,122 @@ export default function App() {
           )}
 
           {successBanner && (
-            <div className="rounded-xl bg-emerald-950/75 border border-emerald-500/40 px-4 py-3 text-sm text-emerald-200 flex items-center justify-between gap-4">
-              <span>{successBanner}</span>
+            <div className="rounded-xl bg-emerald-950/75 border border-emerald-500/40 px-3.5 sm:px-4 py-3 text-xs sm:text-sm text-emerald-200 flex items-start sm:items-center justify-between gap-3">
+              <span className="min-w-0 break-words">{successBanner}</span>
               <button
                 type="button"
                 onClick={() => setSuccessBanner(null)}
-                className="text-xs font-semibold text-emerald-300 hover:text-white cursor-pointer"
+                className="text-xs font-semibold text-emerald-300 hover:text-white cursor-pointer shrink-0 py-0.5"
               >
                 Dismiss
               </button>
             </div>
           )}
 
-          {activeSection === 'dashboard' && (
-            <DashboardView
-              summary={dashboardSummary}
-              draws={draws}
-              loading={loadingWorkspace}
-              userRole={currentUser.role}
-              onNavigate={setActiveSection}
-              onCreateDraw={() => {
-                setEditingDraw(null);
-                setDrawModalOpen(true);
+          {viewingDraw ? (
+            <CustomerDrawDetail
+              key={viewingDraw.id}
+              draw={viewingDraw}
+              currentUser={currentUser}
+              posterTheme={detailPosterTheme}
+              onBack={() => setViewingDraw(null)}
+              onAuthenticated={() => {}}
+              onRefreshOverview={refreshWorkspace}
+              onViewMyEntries={() => {
+                setViewingDraw(null);
+                setActiveSection('entrants');
               }}
-              onViewDraw={(draw) => setViewingDraw(draw)}
-              onPreviewNextCycle={(draw) => setNextCycleSourceDraw(draw)}
-              onCreateBackup={handleCreateBackup}
-              creatingBackup={creatingBackup}
-            />
-          )}
-
-          {activeSection === 'draws' && (
-            <DrawsListView
-              draws={draws}
-              userRole={currentUser.role}
-              onCreateDraw={() => {
-                setEditingDraw(null);
-                setDrawModalOpen(true);
+              adminControls={{
+                userRole: currentUser.role,
+                onEdit: (draw) => {
+                  setEditingDraw(draw);
+                  setDrawModalOpen(true);
+                },
+                onTransition: handleTransition,
+                onPreviewNextCycle: (draw) => setNextCycleSourceDraw(draw),
               }}
-              onViewDraw={(draw) => setViewingDraw(draw)}
-              onEditDraw={(draw) => {
-                setEditingDraw(draw);
-                setDrawModalOpen(true);
-              }}
-              onTransition={handleTransition}
-              onPreviewNextCycle={(draw) => setNextCycleSourceDraw(draw)}
             />
-          )}
+          ) : (
+            <>
+              {activeSection === 'dashboard' && (
+                <DashboardView
+                  summary={dashboardSummary}
+                  draws={draws}
+                  loading={loadingWorkspace}
+                  userRole={currentUser.role}
+                  onNavigate={setActiveSection}
+                  onCreateDraw={() => {
+                    setEditingDraw(null);
+                    setDrawModalOpen(true);
+                  }}
+                  onViewDraw={(draw) => setViewingDraw(draw)}
+                  onPreviewNextCycle={(draw) => setNextCycleSourceDraw(draw)}
+                  onCreateBackup={handleCreateBackup}
+                  creatingBackup={creatingBackup}
+                />
+              )}
 
-          {activeSection === 'schedule' && (
-            <ScheduleView
-              draws={draws}
-              notifications={notifications}
-              userRole={currentUser.role}
-              onPreviewNextCycle={(draw) => setNextCycleSourceDraw(draw)}
-              onDismissNotification={handleDismissNotification}
-            />
-          )}
+              {activeSection === 'draws' && (
+                <DrawsListView
+                  draws={draws}
+                  userRole={currentUser.role}
+                  onCreateDraw={() => {
+                    setEditingDraw(null);
+                    setDrawModalOpen(true);
+                  }}
+                  onViewDraw={(draw) => setViewingDraw(draw)}
+                  onEditDraw={(draw) => {
+                    setEditingDraw(draw);
+                    setDrawModalOpen(true);
+                  }}
+                  onTransition={handleTransition}
+                  onPreviewNextCycle={(draw) => setNextCycleSourceDraw(draw)}
+                />
+              )}
 
-          {activeSection === 'entrants' && (
-            <EntrantsView
-              draws={draws}
-              userRole={currentUser.role}
-              onRefreshDashboard={refreshWorkspace}
-            />
-          )}
+              {activeSection === 'schedule' && (
+                <ScheduleView
+                  draws={draws}
+                  notifications={notifications}
+                  userRole={currentUser.role}
+                  onPreviewNextCycle={(draw) => setNextCycleSourceDraw(draw)}
+                  onDismissNotification={handleDismissNotification}
+                />
+              )}
 
-          {activeSection === 'winners' && (
-            <WinnersView
-              draws={draws}
-              userRole={currentUser.role}
-              onRefreshDashboard={refreshWorkspace}
-            />
-          )}
+              {activeSection === 'entrants' && (
+                <EntrantsView
+                  draws={draws}
+                  userRole={currentUser.role}
+                  onRefreshDashboard={refreshWorkspace}
+                />
+              )}
 
-          {activeSection === 'customers' && isAdminRole(currentUser.role) && <CustomersView />}
+              {activeSection === 'winners' && (
+                <WinnersView
+                  draws={draws}
+                  userRole={currentUser.role}
+                  onRefreshDashboard={refreshWorkspace}
+                />
+              )}
 
-          {activeSection === 'reports' && <ReportsView userRole={currentUser.role} />}
+              {activeSection === 'customers' && isAdminRole(currentUser.role) && <CustomersView />}
 
-          {activeSection === 'history' && (
-            <HistoryView
-              userRole={currentUser.role}
-              onTransition={(id, action) => handleTransition(id, action)}
-            />
-          )}
+              {activeSection === 'reports' && <ReportsView userRole={currentUser.role} />}
 
-          {activeSection === 'audit' && <AuditLogsView />}
+              {activeSection === 'history' && (
+                <HistoryView
+                  userRole={currentUser.role}
+                  onTransition={(id, action) => handleTransition(id, action)}
+                />
+              )}
 
-          {activeSection === 'settings' && (
-            <SettingsView currentUser={currentUser} onRefreshDashboard={refreshWorkspace} />
+              {activeSection === 'audit' && <AuditLogsView />}
+
+              {activeSection === 'settings' && (
+                <SettingsView currentUser={currentUser} onRefreshDashboard={refreshWorkspace} />
+              )}
+            </>
           )}
         </main>
       </div>
