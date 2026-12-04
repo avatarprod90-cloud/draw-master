@@ -83,7 +83,7 @@ export default function App() {
     null
   );
   const [adminSlideOpen, setAdminSlideOpen] = useState(false);
-  const [adminPortalTab, setAdminPortalTab] = useState<AdminPortalTab>('admin');
+  const [adminPortalTab, setAdminPortalTab] = useState<AdminPortalTab>('punter');
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -183,6 +183,8 @@ export default function App() {
     setDashboardSummary(null);
     setDraws([]);
     setNotifications([]);
+    setAdminPortalTab('punter');
+    setAdminSlideOpen(true);
     refreshAuthStatus();
   }
 
@@ -278,6 +280,12 @@ export default function App() {
             setVerifiedEntryContext(null);
             setCurrentUser(user);
             setActiveSection('dashboard');
+            setErrorBanner(null);
+          }}
+          onPunterVerified={(user, verifiedEntry) => {
+            setAdminSlideOpen(false);
+            setVerifiedEntryContext(verifiedEntry);
+            setCurrentUser(user);
             setErrorBanner(null);
           }}
           onRefreshStatus={refreshAuthStatus}

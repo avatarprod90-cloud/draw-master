@@ -599,6 +599,11 @@ export function createMockPool(dataDir: string): Pool {
       activeStore.users.push({ id, full_name, email, password_hash, role, is_active: true, created_at });
       return result<T>([], 1);
     }
+    if (low === 'update users set full_name = $1 where id = $2') {
+      const row = activeStore.users.find((u) => u.id === params[1]);
+      if (row) row.full_name = params[0];
+      return result<T>([], row ? 1 : 0);
+    }
     if (low === 'update users set password_hash = $1 where id = $2') {
       const row = activeStore.users.find((u) => u.id === params[1]);
       if (row) row.password_hash = params[0];
@@ -824,6 +829,16 @@ export function createMockPool(dataDir: string): Pool {
         return result<T>([], 1);
       }
     }
+    if (low === 'update customers set full_name = $1 where id = $2') {
+      const row = activeStore.customers.find((c) => c.id === params[1]);
+      if (row) row.full_name = params[0];
+      return result<T>([], row ? 1 : 0);
+    }
+    if (low === 'update customers set phone = $1 where id = $2') {
+      const row = activeStore.customers.find((c) => c.id === params[1]);
+      if (row) row.phone = params[0];
+      return result<T>([], row ? 1 : 0);
+    }
     if (low === 'update customers set kyc_verified = $1, status = $2 where id = $3') {
       const row = activeStore.customers.find((c) => c.id === params[2]);
       if (row) {
@@ -890,7 +905,10 @@ export function createMockPool(dataDir: string): Pool {
       return result<T>(activeStore.draws.map((d) => ({ ...d })));
     }
     if (low.includes('from draws where id = $1')) {
-      const rows = activeStore.draws.filter((d) => d.id === params[0]).map((d) => ({ ...d }));
+      const excludeArchived = low.includes("status != 'archived'");
+      const rows = activeStore.draws
+        .filter((d) => d.id === params[0] && (!excludeArchived || d.status !== 'archived'))
+        .map((d) => ({ ...d }));
       return result<T>(rows);
     }
     if (low.includes('from draws where campaign_code = $1')) {
@@ -1121,19 +1139,15 @@ export function createMockPool(dataDir: string): Pool {
         });
       return result<T>(rows);
     }
-    if (low === 'select * from entrants where draw_id = $1 order by created_at desc') {
-      const rows = activeStore.entrants
+    if (/^select .+ from entrants where draw_id = \$1 order by created_at (asc|desc)( limit \d+)?$/.test(low)) {
+      const isDesc = low.includes('order by created_at desc');
+      const limitMatch = low.match(/limit (\d+)$/);
+      const limit = limitMatch ? Number(limitMatch[1]) : null;
+      const sorted = activeStore.entrants
         .filter((e) => e.draw_id === params[0])
-        .sort((a, b) => cmpDesc(a.created_at, b.created_at))
+        .sort((a, b) => (isDesc ? cmpDesc(a.created_at, b.created_at) : cmpAsc(a.created_at, b.created_at)))
         .map((e) => ({ ...e }));
-      return result<T>(rows);
-    }
-    if (low === 'select * from entrants where draw_id = $1 order by created_at asc') {
-      const rows = activeStore.entrants
-        .filter((e) => e.draw_id === params[0])
-        .sort((a, b) => cmpAsc(a.created_at, b.created_at))
-        .map((e) => ({ ...e }));
-      return result<T>(rows);
+      return result<T>(limit !== null ? sorted.slice(0, limit) : sorted);
     }
     if (low === 'select * from entrants where draw_id = $1 and eligible = true order by id asc') {
       const rows = activeStore.entrants
@@ -1155,7 +1169,7 @@ export function createMockPool(dataDir: string): Pool {
     if (low.includes('from entrants where draw_id = $1 and customer_id = $2')) {
       const rows = activeStore.entrants
         .filter((e) => e.draw_id === params[0] && e.customer_id === params[1])
-        .map((e) => ({ id: e.id }));
+        .map((e) => ({ ...e }));
       return result<T>(rows);
     }
     if (low.includes('from entrants where draw_id = $1 and upper(external_ref) = upper($2)')) {
@@ -1177,50 +1191,40 @@ export function createMockPool(dataDir: string): Pool {
       return result<T>(activeStore.entrants.map((e) => ({ ...e })));
     }
     if (low.startsWith('insert into entrants (')) {
-      let row: Row;
-      if (low.includes('ineligibility_reason')) {
-        const [
-          id,
-          draw_id,
-          customer_id,
-          external_ref,
-          full_name,
-          email,
-          phone,
-          ticket_count,
-          eligible,
-          ineligibility_reason,
-          created_at,
-        ] = params;
-        row = {
-          id,
-          draw_id,
-          customer_id: customer_id ?? null,
-          external_ref,
-          full_name,
-          email: email ?? '',
-          phone: phone ?? '',
-          ticket_count: Number(ticket_count || 1),
-          eligible: Boolean(eligible),
-          ineligibility_reason: ineligibility_reason ?? '',
-          created_at,
-        };
-      } else {
-        const [id, draw_id, customer_id, external_ref, full_name, email, phone, created_at] = params;
-        row = {
-          id,
-          draw_id,
-          customer_id: customer_id ?? null,
-          external_ref,
-          full_name,
-          email: email ?? '',
-          phone: phone ?? '',
-          ticket_count: 1,
-          eligible: true,
-          ineligibility_reason: '',
-          created_at,
-        };
+      const insertMatch = sql.match(/^INSERT\s+INTO\s+entrants\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/i);
+      const parsed: Row = {};
+      if (insertMatch) {
+        const cols = insertMatch[1].split(',').map((c) => c.trim().replace(/^"|"$/g, '').toLowerCase());
+        const vals = insertMatch[2].split(',').map((v) => v.trim());
+        cols.forEach((col, i) => {
+          const expr = vals[i] ?? '';
+          const paramMatch = expr.match(/^\$(\d+)$/);
+          if (paramMatch) {
+            parsed[col] = params[Number(paramMatch[1]) - 1];
+          } else if (/^true$/i.test(expr)) {
+            parsed[col] = true;
+          } else if (/^false$/i.test(expr)) {
+            parsed[col] = false;
+          } else if (/^null$/i.test(expr)) {
+            parsed[col] = null;
+          } else if (/^'(.*)'$/.test(expr)) {
+            parsed[col] = expr.slice(1, -1);
+          }
+        });
       }
+      const row: Row = {
+        id: parsed.id,
+        draw_id: parsed.draw_id,
+        customer_id: parsed.customer_id ?? null,
+        external_ref: parsed.external_ref,
+        full_name: parsed.full_name,
+        email: parsed.email ?? '',
+        phone: parsed.phone ?? '',
+        ticket_count: Number(parsed.ticket_count || 1),
+        eligible: parsed.eligible === undefined ? true : Boolean(parsed.eligible),
+        ineligibility_reason: parsed.ineligibility_reason ?? '',
+        created_at: parsed.created_at || new Date().toISOString(),
+      };
       const dupRef = activeStore.entrants.some(
         (e) => e.draw_id === row.draw_id && e.external_ref === row.external_ref
       );
@@ -1233,6 +1237,20 @@ export function createMockPool(dataDir: string): Pool {
       }
       activeStore.entrants.push(row);
       return result<T>([], 1);
+    }
+    if (low === 'update entrants set ticket_count = $1 where id = $2') {
+      const row = activeStore.entrants.find((e) => e.id === params[1]);
+      if (row) {
+        row.ticket_count = Number(params[0] || 1);
+      }
+      return result<T>([], row ? 1 : 0);
+    }
+    if (low === 'update entrants set ticket_count = ticket_count + $1 where id = $2') {
+      const row = activeStore.entrants.find((e) => e.id === params[1]);
+      if (row) {
+        row.ticket_count = Number(row.ticket_count || 0) + Number(params[0] || 0);
+      }
+      return result<T>([], row ? 1 : 0);
     }
     if (low === 'update entrants set customer_id = $1, eligible = $2, ineligibility_reason = $3 where id = $4') {
       const row = activeStore.entrants.find((e) => e.id === params[3]);
@@ -1305,12 +1323,14 @@ export function createMockPool(dataDir: string): Pool {
         },
       ]);
     }
-    if (low === 'select * from vouchers where draw_id = $1 order by created_at desc') {
+    if (/^select .+ from vouchers where draw_id = \$1 order by created_at desc( limit \d+)?$/.test(low)) {
+      const limitMatch = low.match(/limit (\d+)$/);
+      const limit = limitMatch ? Number(limitMatch[1]) : null;
       const rows = activeStore.vouchers
         .filter((v) => v.draw_id === params[0])
         .sort((a, b) => cmpDesc(a.created_at, b.created_at))
         .map((v) => ({ ...v }));
-      return result<T>(rows);
+      return result<T>(limit !== null ? rows.slice(0, limit) : rows);
     }
     if (low.includes('from vouchers where draw_id = $1 and voucher_code = $2')) {
       const rows = activeStore.vouchers
@@ -1420,12 +1440,14 @@ export function createMockPool(dataDir: string): Pool {
         .map((w) => ({ ...w }));
       return result<T>(rows);
     }
-    if (low === "select * from winners where draw_id = $1 and approval_status = 'approved' order by approved_at desc") {
+    if (/^select .+ from winners where draw_id = \$1 and approval_status = 'approved' order by approved_at desc( limit \d+)?$/.test(low)) {
+      const limitMatch = low.match(/limit (\d+)$/);
+      const limit = limitMatch ? Number(limitMatch[1]) : null;
       const rows = activeStore.winners
         .filter((w) => w.draw_id === params[0] && w.approval_status === 'approved')
         .sort((a, b) => cmpDesc(a.approved_at, b.approved_at))
         .map((w) => ({ ...w }));
-      return result<T>(rows);
+      return result<T>(limit !== null ? rows.slice(0, limit) : rows);
     }
     if (low === 'select * from winners where id = $1 for update') {
       const rows = activeStore.winners.filter((w) => w.id === params[0]).map((w) => ({ ...w }));

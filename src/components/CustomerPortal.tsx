@@ -1,26 +1,31 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import jsQR from 'jsqr';
+import {
+  ArrowLeft,
   ArrowRight,
   Award,
   Calendar,
-  ChevronLeft,
-  ChevronRight,
+  Camera,
+  CameraOff,
   CircleCheck,
-  CircleUserRound,
   Clock,
   FileText,
   House,
+  ImageUp,
   Layers,
-  Maximize2,
   Menu,
-  Minimize2,
-  Pause,
-  Play,
-  ReceiptText,
-  ShieldCheck,
+  QrCode,
   Ticket,
   Trophy,
   UserCheck,
+  Wallet,
   X,
 } from 'lucide-react';
 import type {
@@ -44,6 +49,7 @@ import {
   setAuthToken,
 } from '../lib/api.ts';
 import { BrandLogo } from './BrandLogo.tsx';
+import { CustomerDrawDetail } from './CustomerDrawDetail.tsx';
 import { SmartPoster } from './SmartPoster.tsx';
 
 type CustomerTabId = 'dashboard' | 'promotions' | 'entries' | 'results';
@@ -76,11 +82,105 @@ const SLIDE_STATUS_PRIORITY: Record<DrawStatus, number> = {
   archived: 5,
 };
 
+const BARCODE_FORMATS = [
+  'qr_code',
+  'code_128',
+  'code_39',
+  'ean_13',
+  'ean_8',
+  'upc_a',
+  'upc_e',
+  'itf',
+];
+
+interface BarcodeDetectorInstance {
+  detect(
+    source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement
+  ): Promise<Array<{ rawValue?: string }>>;
+}
+
+async function decodeBarcodeFromSource(
+  source: HTMLVideoElement | HTMLImageElement,
+  canvas: HTMLCanvasElement
+): Promise<string | null> {
+  const win = window as unknown as {
+    BarcodeDetector?: new (opts: { formats: string[] }) => BarcodeDetectorInstance;
+  };
+  if (typeof win.BarcodeDetector === 'function') {
+    try {
+      const detector = new win.BarcodeDetector({ formats: BARCODE_FORMATS });
+      const results = await detector.detect(source);
+      const hit = results.find((item) => Boolean(item.rawValue?.trim()));
+      if (hit?.rawValue) return hit.rawValue.trim();
+    } catch {
+      // fall through to jsQR
+    }
+  }
+
+  const width =
+    source instanceof HTMLVideoElement
+      ? source.videoWidth
+      : source instanceof HTMLImageElement
+        ? source.naturalWidth
+        : 0;
+  const height =
+    source instanceof HTMLVideoElement
+      ? source.videoHeight
+      : source instanceof HTMLImageElement
+        ? source.naturalHeight
+        : 0;
+  if (!width || !height) return null;
+
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(source, 0, 0, width, height);
+  const imageData = ctx.getImageData(0, 0, width, height);
+  return (
+    jsQR(imageData.data, imageData.width, imageData.height, {
+      inversionAttempts: 'dontInvert',
+    })?.data?.trim() || null
+  );
+}
+
+function isDrawJoinable(status: DrawStatus): boolean {
+  return !['completed', 'archived', 'paused'].includes(status);
+}
+
+function getDrawEntryBadge(promo: Draw): { label: string; value: string } {
+  if (promo.entryPoints && promo.entryPoints > 0) {
+    return { label: 'Entry Points', value: `${promo.entryPoints} pts` };
+  }
+  if (promo.ticketPrice) {
+    return { label: 'Ticket Price', value: promo.ticketPrice };
+  }
+  if (/free/i.test(promo.description)) {
+    return { label: 'Ticket Price', value: 'Free' };
+  }
+  if (/loyalty|points/i.test(`${promo.title} ${promo.description}`)) {
+    const pts =
+      promo.campaignCode === 'BL-DPD-003'
+        ? '2x Pts'
+        : promo.campaignCode === 'BL-RPC-005'
+          ? '50 pts'
+          : '25 pts';
+    return { label: 'Entry Points', value: pts };
+  }
+  const price =
+    promo.drawType === 'VIP Cash Draw'
+      ? 'R50.00'
+      : promo.campaignCode === 'BL-HHS-004'
+        ? 'R20.00'
+        : 'R10.00';
+  return { label: 'Ticket Price', value: price };
+}
+
 interface CustomerPortalProps {
   currentUser: AuthUser | null;
   verifiedEntry?: PublicEntryVerifyResult | null;
   onAuthenticated: (user: AuthUser, verifiedEntry?: PublicEntryVerifyResult) => void;
-  onOpenAdminLogin: (portal: 'sadmin' | 'admin') => void;
+  onOpenAdminLogin?: (portal: 'punter' | 'sadmin' | 'admin') => void;
 }
 
 export function CustomerPortal({
@@ -100,18 +200,40 @@ export function CustomerPortal({
       ? `Access granted via ${verifiedEntry.kind === 'voucher' ? 'voucher' : 'ticket'} ${verifiedEntry.code} for "${verifiedEntry.drawTitle}" (${verifiedEntry.campaignCode}).`
       : null
   );
-  const [enteringId, setEnteringId] = useState<string | null>(null);
   const [rulesModalDraw, setRulesModalDraw] = useState<Draw | null>(null);
+  const [detailDrawId, setDetailDrawId] = useState<string | null>(null);
+  const [detailInitialMode, setDetailInitialMode] = useState<'scan' | 'buy'>('buy');
   const [slideIndex, setSlideIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [secondScreenOpen, setSecondScreenOpen] = useState(false);
+  const [slidePaused, setSlidePaused] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const [scanModalOpen, setScanModalOpen] = useState(false);
+  const [joinModalOpen, setJoinModalOpen] = useState(false);
+  const [joinMode, setJoinMode] = useState<'scan' | 'buy'>('scan');
+  const [selectedJoinDrawId, setSelectedJoinDrawId] = useState('');
+
   const [scanCode, setScanCode] = useState('');
   const [scanVerifying, setScanVerifying] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<PublicEntryVerifyResult | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [scanWarning, setScanWarning] = useState<string | null>(null);
+  const [scanInfo, setScanInfo] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const pollRef = useRef<number | null>(null);
+
+  const [buyTicketCount, setBuyTicketCount] = useState(1);
+  const [buyFullName, setBuyFullName] = useState('');
+  const [buyPhone, setBuyPhone] = useState('');
+  const [buyingTicket, setBuyingTicket] = useState(false);
+  const [buyError, setBuyError] = useState<string | null>(null);
+  const [buyReceipt, setBuyReceipt] = useState<{
+    externalRef: string;
+    ticketCount: number;
+    drawTitle: string;
+    campaignCode: string;
+  } | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 1000);
@@ -167,90 +289,284 @@ export function CustomerPortal({
     .sort((a, b) => SLIDE_STATUS_PRIORITY[a.status] - SLIDE_STATUS_PRIORITY[b.status]);
 
   useEffect(() => {
-    if (!isPlaying || slideshowDraws.length <= 1) return;
+    if (slideshowDraws.length <= 1 || slidePaused) return;
     const id = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % slideshowDraws.length);
     }, 6000);
     return () => clearInterval(id);
-  }, [isPlaying, slideshowDraws.length]);
+  }, [slideshowDraws.length, slidePaused]);
+
+  const joinableDraws = promotions.filter((d) => isDrawJoinable(d.status));
+  const selectedJoinDraw =
+    joinableDraws.find((d) => d.id === selectedJoinDrawId) ?? joinableDraws[0] ?? null;
+
+  const stopCamera = useCallback(() => {
+    if (pollRef.current !== null) {
+      window.clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  const closeJoinModal = useCallback(() => {
+    stopCamera();
+    setJoinModalOpen(false);
+  }, [stopCamera]);
 
   useEffect(() => {
-    if (!secondScreenOpen && !scanModalOpen && !rulesModalDraw) return;
+    return () => {
+      stopCamera();
+    };
+  }, [stopCamera]);
+
+  useEffect(() => {
+    if (!joinModalOpen && !rulesModalDraw) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (rulesModalDraw) setRulesModalDraw(null);
-        else if (scanModalOpen) setScanModalOpen(false);
-        else if (secondScreenOpen) setSecondScreenOpen(false);
+        else if (joinModalOpen) closeJoinModal();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [secondScreenOpen, scanModalOpen, rulesModalDraw]);
+  }, [joinModalOpen, rulesModalDraw, closeJoinModal]);
 
-  async function handleEnterPromotion(draw: Draw) {
+  function openDrawDetail(draw: Draw, mode: 'scan' | 'buy' = 'buy') {
+    stopCamera();
+    setJoinModalOpen(false);
+    setRulesModalDraw(null);
+    setDetailInitialMode(mode);
+    setDetailDrawId(draw.id);
     setError(null);
     setSuccess(null);
-    setEnteringId(draw.id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openJoinModal(draw?: Draw, mode: 'scan' | 'buy' = 'scan') {
+    const target = draw && isDrawJoinable(draw.status) ? draw : joinableDraws[0] ?? null;
+    stopCamera();
+    setSelectedJoinDrawId(target?.id ?? '');
+    setJoinMode(mode);
+    setScanCode('');
+    setScanError(null);
+    setScanResult(null);
+    setScanWarning(null);
+    setScanInfo(null);
+    setBuyTicketCount(1);
+    setBuyError(null);
+    setBuyReceipt(null);
+    if (
+      currentUser &&
+      currentUser.role === 'customer' &&
+      !currentUser.fullName.startsWith('Punter (') &&
+      currentUser.fullName !== 'Verified Punter'
+    ) {
+      setBuyFullName(currentUser.fullName);
+    } else {
+      setBuyFullName('');
+    }
+    if (overview?.customer.phone) {
+      setBuyPhone(overview.customer.phone);
+    } else {
+      setBuyPhone('');
+    }
+    setJoinModalOpen(true);
+  }
+
+  const verifyScannedCode = useCallback(
+    async (rawCode: string) => {
+      const normalized = rawCode.trim().toUpperCase();
+      if (!normalized) {
+        setScanError('Please scan or enter a voucher code or ticket reference.');
+        return;
+      }
+      setScanError(null);
+      setScanResult(null);
+      setScanVerifying(true);
+      try {
+        const res = await api.post<PublicEntryVerifyResult>('/api/public/verify-entry', {
+          code: normalized,
+          drawId: selectedJoinDraw?.id || undefined,
+        });
+        stopCamera();
+        setScanResult(res);
+        if (res.token && res.user) {
+          setAuthToken(res.token);
+          onAuthenticated(res.user, res);
+          setSuccess(
+            `Joined "${res.drawTitle}" (${res.campaignCode}) via ${res.kind === 'voucher' ? 'voucher' : 'ticket'} ${res.code}.`
+          );
+          await loadOverview();
+        }
+      } catch (err) {
+        setScanError(err instanceof ApiError ? err.message : 'Verification failed');
+      } finally {
+        setScanVerifying(false);
+      }
+    },
+    [selectedJoinDraw?.id, stopCamera, onAuthenticated, loadOverview]
+  );
+
+  async function handleStartCamera() {
+    setScanWarning(null);
+    setScanInfo(null);
+    setScanError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setScanWarning(
+        'Live camera access is unavailable in this browser context. Upload a ticket/voucher photo or enter the code below.'
+      );
+      return;
+    }
     try {
-      if (currentUser?.role === 'customer') {
-        const res = await api.post<{ entry: { externalRef: string } }>(
-          `/api/customer/draws/${draw.id}/enter`
-        );
-        setSuccess(
-          `Entry confirmed for "${draw.title}" · Ticket Reference: ${res.entry.externalRef}`
-        );
-        await loadOverview();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+      requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
+        }
+      });
+      if (pollRef.current !== null) {
+        window.clearInterval(pollRef.current);
+      }
+      pollRef.current = window.setInterval(async () => {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        if (!video || !canvas || video.readyState < 2 || scanVerifying) return;
+        const detected = await decodeBarcodeFromSource(video, canvas);
+        if (detected) {
+          const upper = detected.toUpperCase();
+          setScanCode(upper);
+          setScanInfo(`Detected code: ${upper}`);
+          stopCamera();
+          await verifyScannedCode(upper);
+        }
+      }, 350);
+    } catch (err) {
+      setScanWarning(
+        err instanceof Error
+          ? `Camera unavailable (${err.message}). Upload an image or enter the code manually.`
+          : 'Camera permission denied. Upload an image or enter the code manually.'
+      );
+      stopCamera();
+    }
+  }
+
+  async function handleImageScan(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setScanWarning(null);
+    setScanError(null);
+    setScanInfo('Scanning image...');
+    const objUrl = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Unable to read uploaded image'));
+        img.src = objUrl;
+      });
+      const detected = await decodeBarcodeFromSource(
+        img,
+        canvasRef.current || document.createElement('canvas')
+      );
+      if (detected) {
+        const upper = detected.toUpperCase();
+        setScanCode(upper);
+        setScanInfo(`Detected code: ${upper}`);
+        await verifyScannedCode(upper);
       } else {
-        const res = await api.post<{
-          entry: { externalRef: string };
-          token: string;
-          user: AuthUser;
-        }>(`/api/public/draws/${draw.id}/enter`);
-        setAuthToken(res.token);
-        onAuthenticated(res.user);
-        setSuccess(
-          `Entry confirmed for "${draw.title}" · Ticket Reference: ${res.entry.externalRef}`
+        setScanInfo(null);
+        setScanWarning(
+          'No QR code or barcode was detected in that image. Try a clearer photo or enter the code manually.'
         );
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to enter promotion');
+      setScanInfo(null);
+      setScanWarning(err instanceof Error ? err.message : 'Image scan failed');
     } finally {
-      setEnteringId(null);
+      URL.revokeObjectURL(objUrl);
     }
   }
 
   async function handleVerifyEntry(e: FormEvent) {
     e.preventDefault();
-    setScanError(null);
-    setScanResult(null);
-    setScanVerifying(true);
+    await verifyScannedCode(scanCode);
+  }
+
+  async function handleBuyTicketSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedJoinDraw) {
+      setBuyError('Please select a promotional draw to join.');
+      return;
+    }
+    setBuyError(null);
+    setBuyReceipt(null);
+    setBuyingTicket(true);
+    const count = Math.min(100, Math.max(1, Math.floor(Number(buyTicketCount) || 1)));
+    const payload = {
+      ticketCount: count,
+      fullName: buyFullName.trim() || undefined,
+      phone: buyPhone.trim() || undefined,
+    };
+
     try {
-      const res = await api.post<PublicEntryVerifyResult>('/api/public/verify-entry', {
-        code: scanCode.trim(),
-      });
-      if (res.token && res.user) {
-        setAuthToken(res.token);
-        setScanModalOpen(false);
-        setScanCode('');
-        onAuthenticated(res.user, res);
-        setSuccess(
-          `Access granted via ${res.kind === 'voucher' ? 'voucher' : 'ticket'} ${res.code} for "${res.drawTitle}" (${res.campaignCode}).`
+      if (currentUser?.role === 'customer') {
+        const res = await api.post<{ entry: { externalRef: string; ticketCount: number } }>(
+          `/api/customer/draws/${selectedJoinDraw.id}/enter`,
+          payload
         );
-        return;
+        setBuyReceipt({
+          externalRef: res.entry.externalRef,
+          ticketCount: res.entry.ticketCount,
+          drawTitle: selectedJoinDraw.title,
+          campaignCode: selectedJoinDraw.campaignCode,
+        });
+        setSuccess(
+          `Ticket confirmed for "${selectedJoinDraw.title}" · Reference: ${res.entry.externalRef} (${res.entry.ticketCount} total)`
+        );
+        await loadOverview();
+      } else {
+        const res = await api.post<{
+          entry: { externalRef: string; ticketCount: number };
+          token: string;
+          user: AuthUser;
+        }>(`/api/public/draws/${selectedJoinDraw.id}/enter`, payload);
+        setAuthToken(res.token);
+        onAuthenticated(res.user);
+        setBuyReceipt({
+          externalRef: res.entry.externalRef,
+          ticketCount: res.entry.ticketCount,
+          drawTitle: selectedJoinDraw.title,
+          campaignCode: selectedJoinDraw.campaignCode,
+        });
+        setSuccess(
+          `Ticket confirmed for "${selectedJoinDraw.title}" · Reference: ${res.entry.externalRef} (${res.entry.ticketCount} total)`
+        );
+        await loadOverview();
       }
-      setScanResult(res);
     } catch (err) {
-      setScanError(err instanceof ApiError ? err.message : 'Verification failed');
+      setBuyError(err instanceof ApiError ? err.message : 'Unable to purchase ticket');
     } finally {
-      setScanVerifying(false);
+      setBuyingTicket(false);
     }
   }
 
   const safeSlideIndex = slideshowDraws.length > 0 ? slideIndex % slideshowDraws.length : 0;
   const activeSlide = slideshowDraws[safeSlideIndex] ?? null;
   const activeBillboardUrl = activeSlide ? getDashboardBillboardUrl(activeSlide) : null;
-  const slideTopPrize = activeSlide?.prizes?.[0];
-  const slideBadge = activeSlide ? STATUS_BADGES[activeSlide.status] : null;
   const countdownTarget =
     activeSlide && (activeSlide.status === 'active' || activeSlide.status === 'upcoming')
       ? activeSlide
@@ -262,17 +578,13 @@ export function CustomerPortal({
   const activeUpcomingCount = promotions.filter(
     (p) => p.status === 'active' || p.status === 'upcoming'
   ).length;
-  const headerInfo = CUSTOMER_SECTION_HEADERS[activeTab];
-
-  function goPrevSlide() {
-    if (slideshowDraws.length <= 1) return;
-    setSlideIndex((prev) => (prev - 1 + slideshowDraws.length) % slideshowDraws.length);
-  }
-
-  function goNextSlide() {
-    if (slideshowDraws.length <= 1) return;
-    setSlideIndex((prev) => (prev + 1) % slideshowDraws.length);
-  }
+  const detailDraw = detailDrawId ? promotions.find((d) => d.id === detailDrawId) ?? null : null;
+  const headerInfo = detailDraw
+    ? {
+        title: detailDraw.title,
+        subtitle: `${detailDraw.campaignCode} · Promotional draw details, eligibility, and ticket entry`,
+      }
+    : CUSTOMER_SECTION_HEADERS[activeTab];
 
   const navItems: Array<{
     id: CustomerTabId;
@@ -286,9 +598,29 @@ export function CustomerPortal({
     { id: 'results', label: 'Official Results', icon: Trophy, badge: overview?.publicResults.length },
   ];
 
+  const navigateTab = useCallback(
+    (nextTab: CustomerTabId) => {
+      setDetailDrawId(null);
+      if (nextTab !== activeTab) {
+        setActiveTab(nextTab);
+      }
+    },
+    [activeTab]
+  );
+
   const handleSelectNav = (id: CustomerTabId) => {
-    setActiveTab(id);
+    setDetailDrawId(null);
+    navigateTab(id);
     setMobileOpen(false);
+  };
+
+  const handleBack = () => {
+    setMobileOpen(false);
+    if (onOpenAdminLogin) {
+      onOpenAdminLogin('punter');
+      return;
+    }
+    window.history.back();
   };
 
   const sidebarContent = (
@@ -333,28 +665,14 @@ export function CustomerPortal({
           );
         })}
 
-        <div className="pt-3 mt-3 border-t border-slate-800/80 space-y-1">
+        <div className="pt-3 mt-3 border-t border-slate-800/80">
           <button
             type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenAdminLogin('sadmin');
-            }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-amber-300 transition-colors cursor-pointer"
+            onClick={handleBack}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-colors cursor-pointer"
           >
-            <ShieldCheck className="w-4 h-4 shrink-0 text-amber-400/90" />
-            <span>SAdmin Portal</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenAdminLogin('admin');
-            }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-sky-300 transition-colors cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4 shrink-0 text-sky-400/90" />
-            <span>Admin Portal</span>
+            <ArrowLeft className="w-4 h-4 shrink-0 text-sky-400/90" />
+            <span>Back</span>
           </button>
         </div>
       </nav>
@@ -417,28 +735,12 @@ export function CustomerPortal({
                 {overview.customer.kycVerified ? 'KYC Verified' : 'Verified Punter'}
               </span>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setScanError(null);
-                setScanResult(null);
-                setScanModalOpen(true);
-              }}
-              className="betlink-gold-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer"
-            >
-              <ReceiptText className="w-4 h-4" />
-              <span>Verify / Scan Code</span>
-            </button>
-            <div className="flex items-center gap-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 px-3 py-1.5">
-              <CircleUserRound className="w-6 h-6 text-sky-400 shrink-0" />
-              <div className="text-left hidden sm:block">
-                <p className="text-xs font-semibold text-white leading-tight">
-                  {currentUser ? currentUser.fullName : 'Betlink Punter'}
-                </p>
-                <p className="text-[11px] text-amber-300 leading-tight font-mono-tabular">
-                  {currentUser && overview ? overview.customer.customerCode : 'Open Access'}
-                </p>
-              </div>
+            <div className="rounded-xl border border-sky-400/55 bg-gradient-to-b from-[#0C214A] via-[#061332] to-[#081A3D] px-3.5 py-2 flex items-center gap-2 shadow-[inset_0_1px_0_rgba(125,211,252,0.35),0_0_16px_rgba(14,165,233,0.18)]">
+              <Wallet className="w-4 h-4 text-yellow-400 shrink-0" />
+              <span className="text-xs font-semibold text-white">Balance:</span>
+              <span className="font-mono-tabular text-sm sm:text-base font-extrabold text-yellow-400 tracking-tight">
+                R0.00
+              </span>
             </div>
           </div>
         </header>
@@ -477,6 +779,20 @@ export function CustomerPortal({
             <div className="betlink-card rounded-2xl p-10 text-center text-sm text-slate-400">
               Loading your DRAWMASTER promotions and draw entries...
             </div>
+          ) : detailDraw ? (
+            <CustomerDrawDetail
+              key={detailDraw.id}
+              draw={detailDraw}
+              currentUser={currentUser}
+              initialJoinMode={detailInitialMode}
+              onBack={() => setDetailDrawId(null)}
+              onAuthenticated={onAuthenticated}
+              onRefreshOverview={loadOverview}
+              onViewMyEntries={() => {
+                setDetailDrawId(null);
+                setActiveTab('entries');
+              }}
+            />
           ) : (
             <>
               {activeTab === 'dashboard' && (
@@ -534,212 +850,67 @@ export function CustomerPortal({
                   </section>
 
                   <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                    <div className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden relative min-h-[290px] flex flex-col justify-between p-6">
-                      {activeSlide && activeBillboardUrl ? (
-                        <SmartPoster
-                          key={activeSlide.id}
-                          src={activeBillboardUrl}
-                          alt={activeSlide.title}
-                          variant="showcase"
-                        />
-                      ) : (
-                        <div
-                          className="absolute inset-0 pointer-events-none"
-                          style={{
-                            background:
-                              'radial-gradient(circle at 80% 35%, rgba(250, 204, 21, 0.16), transparent 42%), radial-gradient(circle at 35% 20%, rgba(56, 189, 248, 0.25), transparent 55%)',
-                          }}
-                        />
-                      )}
-
-                      <div className="relative z-10 flex flex-col justify-between h-full gap-4">
-                        <div className="flex items-center justify-between gap-3 flex-wrap">
-                          <div className="flex items-center gap-2.5 flex-wrap">
-                            <BrandLogo size="sm" />
-                            <span className="font-display text-xs font-extrabold tracking-[0.22em] text-gold-3d">
-                              LUCKY DRAW CAMPAIGN
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-2 flex-wrap">
-                            {slideshowDraws.length > 0 && (
-                              <span className="px-2.5 py-1 rounded-md bg-slate-950/80 border border-slate-700/80 text-[11px] font-mono-tabular text-slate-200">
-                                Draw {safeSlideIndex + 1} / {slideshowDraws.length}
-                              </span>
-                            )}
-                            {slideshowDraws.length > 1 && (
-                              <div className="inline-flex items-center gap-1 rounded-lg bg-slate-950/80 border border-slate-700/80 p-0.5">
-                                <button
-                                  type="button"
-                                  onClick={goPrevSlide}
-                                  aria-label="Previous draw slide"
-                                  className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                                >
-                                  <ChevronLeft className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setIsPlaying((p) => !p)}
-                                  aria-label={isPlaying ? 'Pause draw slideshow' : 'Play draw slideshow'}
-                                  title={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-                                  className="p-1.5 rounded text-amber-300 hover:text-amber-200 hover:bg-slate-800 cursor-pointer"
-                                >
-                                  {isPlaying ? (
-                                    <Pause className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <Play className="w-3.5 h-3.5" />
-                                  )}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={goNextSlide}
-                                  aria-label="Next draw slide"
-                                  className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                                >
-                                  <ChevronRight className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
-                            {activeSlide && (
-                              <button
-                                type="button"
-                                onClick={() => setSecondScreenOpen(true)}
-                                title="Open full-screen info board"
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950/85 hover:bg-slate-800 border border-sky-500/35 text-[11px] font-semibold text-sky-300 cursor-pointer"
-                              >
-                                <Maximize2 className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">Display View</span>
-                              </button>
-                            )}
-                          </div>
+                    <div
+                      className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden flex flex-col"
+                      onMouseEnter={() => setSlidePaused(true)}
+                      onMouseLeave={() => setSlidePaused(false)}
+                    >
+                      <div className="px-5 py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <BrandLogo size="sm" />
+                          <span className="font-display text-xs font-extrabold tracking-[0.22em] text-gold-3d">
+                            LUCKY DRAW CAMPAIGN
+                          </span>
                         </div>
-
-                        {activeSlide ? (
-                          <div className="space-y-3">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              {slideBadge && (
-                                <span
-                                  className={`px-2.5 py-0.5 rounded text-[11px] font-semibold ${slideBadge.className}`}
-                                >
-                                  {slideBadge.label}
-                                </span>
-                              )}
-                              <span className="px-2 py-0.5 rounded bg-slate-950/75 border border-slate-700/80 text-[11px] font-mono-tabular text-sky-300">
-                                {activeSlide.campaignCode}
-                              </span>
-                              <span className="text-xs text-slate-300">
-                                {activeSlide.drawType} · Cycle #{activeSlide.cycleIndex} (
-                                {activeSlide.cycleLabel})
-                              </span>
-                            </div>
-
-                            <div className={activeBillboardUrl ? 'sm:max-w-[54%]' : ''}>
-                              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                                {activeSlide.title}
-                              </h2>
-                              <p className="text-sm text-slate-200 mt-1.5 max-w-xl line-clamp-2">
-                                {activeSlide.description}
-                              </p>
-                            </div>
-
-                            <div
-                              className={`flex flex-wrap items-center gap-2.5 pt-1 ${
-                                activeBillboardUrl ? 'sm:max-w-[56%]' : ''
-                              }`}
-                            >
-                              {slideTopPrize && (
-                                <div className="rounded-lg betlink-gold-frame px-3 py-1.5 font-display text-xs sm:text-sm font-extrabold text-[#1a1002]">
-                                  Prize: {slideTopPrize.valueDisplay}
-                                </div>
-                              )}
-                              <div className="rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-1.5 text-xs text-slate-200 font-mono-tabular">
-                                Draw:{' '}
-                                <strong className="text-amber-300">
-                                  {formatDrawDateDisplay(
-                                    activeSlide.drawDate,
-                                    activeSlide.drawScheduleMode,
-                                    activeSlide.drawWeekdays
-                                  )}
-                                </strong>
-                              </div>
-                              <div className="rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-1.5 text-xs text-slate-200 font-mono-tabular">
-                                Closes: <strong>{formatDate(activeSlide.closeDate)}</strong>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-800/70 flex-wrap">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                {slideshowDraws.map((item, idx) => (
-                                  <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => setSlideIndex(idx)}
-                                    aria-label={`Show draw ${item.title}`}
-                                    title={`${item.campaignCode} · ${item.title}`}
-                                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                                      idx === safeSlideIndex
-                                        ? 'w-7 betlink-gold-dot'
-                                        : 'w-2.5 bg-slate-600 hover:bg-slate-400'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setRulesModalDraw(activeSlide)}
-                                  className="px-3 py-1.5 rounded-lg bg-slate-950/85 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300 cursor-pointer"
-                                >
-                                  Official Rules
-                                </button>
-                                {activeSlide.myEntry ? (
-                                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/85 border border-emerald-500/40 text-xs font-semibold text-emerald-200">
-                                    <CircleCheck className="w-3.5 h-3.5" />
-                                    <span>Entered ({activeSlide.myEntry.ticketCount})</span>
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    disabled={
-                                      activeSlide.status === 'active' &&
-                                      enteringId === activeSlide.id
-                                    }
-                                    onClick={() =>
-                                      activeSlide.status === 'active'
-                                        ? handleEnterPromotion(activeSlide)
-                                        : setActiveTab('promotions')
-                                    }
-                                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 ${
-                                      activeSlide.status === 'active'
-                                        ? 'betlink-gold-btn'
-                                        : 'betlink-blue-btn'
-                                    }`}
-                                  >
-                                    <span>
-                                      {enteringId === activeSlide.id
-                                        ? 'Entering...'
-                                        : activeSlide.status === 'active'
-                                          ? 'Enter Draw'
-                                          : 'View Draws'}
-                                    </span>
-                                    <ArrowRight className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ) : (
-                          <div>
-                            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                              Promotional Draws Showcase
-                            </h2>
-                            <p className="text-sm text-slate-300 mt-1.5 max-w-xl">
-                              No promotional draws available right now. Check back soon for upcoming
-                              campaigns and prize pools.
-                            </p>
-                          </div>
-                        )}
                       </div>
+
+                      {activeSlide ? (
+                        <>
+                          {activeBillboardUrl && (
+                            <button
+                              type="button"
+                              onClick={() => openDrawDetail(activeSlide, 'buy')}
+                              aria-label={`Select and buy ticket for ${activeSlide.title}`}
+                              title={`${activeSlide.campaignCode} · ${activeSlide.title}`}
+                              className="bg-slate-950 border-b border-slate-800/80 flex-1 flex items-center w-full text-left cursor-pointer hover:brightness-105 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                            >
+                              <SmartPoster
+                                key={activeSlide.id}
+                                src={activeBillboardUrl}
+                                alt={activeSlide.title}
+                                variant="hero"
+                              />
+                            </button>
+                          )}
+
+                          <div className="px-5 py-3 bg-[#050C1D]/90 flex items-center justify-center gap-2 flex-wrap">
+                            {slideshowDraws.map((item, idx) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => setSlideIndex(idx)}
+                                aria-label={`Show draw ${item.title}`}
+                                title={`${item.campaignCode} · ${item.title}`}
+                                className={`h-2 rounded-full transition-all cursor-pointer ${
+                                  idx === safeSlideIndex
+                                    ? 'w-7 betlink-gold-dot'
+                                    : 'w-2.5 bg-slate-600 hover:bg-slate-400'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="p-6">
+                          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            Promotional Draws Showcase
+                          </h2>
+                          <p className="text-sm text-slate-300 mt-1.5 max-w-xl">
+                            No promotional draws available right now. Check back soon for upcoming
+                            campaigns and prize pools.
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="lg:col-span-4 betlink-card rounded-2xl p-5 flex flex-col justify-between">
@@ -827,148 +998,132 @@ export function CustomerPortal({
                     </div>
                   </section>
 
-                  <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div className="lg:col-span-8 betlink-card rounded-2xl p-5">
-                      <div className="flex items-center justify-between gap-4 mb-4">
+                  <section className="betlink-card rounded-2xl p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+                      <div>
                         <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
                           <Trophy className="w-4 h-4 text-amber-400" />
-                          <span>All Promotional Draws ({promotions.length})</span>
+                          <span>Select &amp; Join a Promotional Draw ({promotions.length})</span>
                         </h3>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('promotions')}
-                          className="text-xs font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>View All Draws ({promotions.length})</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          Choose any open draw below to scan a ticket/voucher or buy a ticket to join
+                        </p>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => navigateTab('promotions')}
+                        className="text-xs font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>View All Draws ({promotions.length})</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
 
-                      {promotions.length === 0 ? (
-                        <div className="rounded-xl bg-slate-950/60 border border-slate-800/80 p-8 text-center">
-                          <p className="text-sm font-medium text-slate-300">
-                            No promotional draws available yet.
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse">
-                            <thead>
-                              <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400">
-                                <th className="py-2.5 pr-3">Draw Name</th>
-                                <th className="py-2.5 px-3">Type</th>
-                                <th className="py-2.5 px-3">Status</th>
-                                <th className="py-2.5 px-3">Start Date</th>
-                                <th className="py-2.5 px-3">Close Date</th>
-                                <th className="py-2.5 px-3">Draw Date</th>
-                                <th className="py-2.5 pl-3 text-right">Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-800/70 text-xs">
-                              {promotions.map((draw) => {
-                                const badge = STATUS_BADGES[draw.status];
-                                return (
-                                  <tr key={draw.id} className="hover:bg-slate-900/50 transition-colors">
-                                    <td className="py-3 pr-3 font-semibold text-white">
-                                      <div className="truncate max-w-[180px]">{draw.title}</div>
-                                      <div className="text-[11px] font-mono-tabular text-slate-400">
-                                        {draw.campaignCode}
-                                      </div>
-                                    </td>
-                                    <td className="py-3 px-3 text-slate-300 whitespace-nowrap">
-                                      {draw.drawType}
-                                    </td>
-                                    <td className="py-3 px-3 whitespace-nowrap">
-                                      <span
-                                        className={`px-2 py-0.5 rounded text-[11px] font-semibold ${badge.className}`}
-                                      >
-                                        {badge.label}
-                                      </span>
-                                    </td>
-                                    <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
-                                      {formatDate(draw.startDate)}
-                                    </td>
-                                    <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
-                                      {formatDate(draw.closeDate)}
-                                    </td>
-                                    <td className="py-3 px-3 font-mono-tabular text-amber-300 whitespace-nowrap">
-                                      {formatDrawDateDisplay(
-                                        draw.drawDate,
-                                        draw.drawScheduleMode,
-                                        draw.drawWeekdays
+                    {promotions.length === 0 ? (
+                      <div className="rounded-xl bg-slate-950/60 border border-slate-800/80 p-8 text-center">
+                        <p className="text-sm font-medium text-slate-300">
+                          No promotional draws available yet.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400">
+                              <th className="py-2.5 pr-3">Draw Name</th>
+                              <th className="py-2.5 px-3">Type</th>
+                              <th className="py-2.5 px-3">Status</th>
+                              <th className="py-2.5 px-3">Start Date</th>
+                              <th className="py-2.5 px-3">Close Date</th>
+                              <th className="py-2.5 px-3">Draw Date</th>
+                              <th className="py-2.5 pl-3 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-800/70 text-xs">
+                            {promotions.map((draw) => {
+                              const badge = STATUS_BADGES[draw.status];
+                              const joinable = isDrawJoinable(draw.status);
+                              return (
+                                <tr
+                                  key={draw.id}
+                                  onClick={() => openDrawDetail(draw, 'buy')}
+                                  className="hover:bg-slate-900/50 transition-colors cursor-pointer"
+                                >
+                                  <td className="py-3 pr-3 font-semibold text-white">
+                                    <div className="truncate max-w-[200px]">{draw.title}</div>
+                                    <div className="text-[11px] font-mono-tabular text-slate-400">
+                                      {draw.campaignCode}
+                                    </div>
+                                  </td>
+                                  <td className="py-3 px-3 text-slate-300 whitespace-nowrap">
+                                    {draw.drawType}
+                                  </td>
+                                  <td className="py-3 px-3 whitespace-nowrap">
+                                    <span
+                                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${badge.className}`}
+                                    >
+                                      {badge.label}
+                                    </span>
+                                  </td>
+                                  <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
+                                    {formatDate(draw.startDate)}
+                                  </td>
+                                  <td className="py-3 px-3 font-mono-tabular text-slate-300 whitespace-nowrap">
+                                    {formatDate(draw.closeDate)}
+                                  </td>
+                                  <td className="py-3 px-3 font-mono-tabular text-amber-300 whitespace-nowrap">
+                                    {formatDrawDateDisplay(
+                                      draw.drawDate,
+                                      draw.drawScheduleMode,
+                                      draw.drawWeekdays
+                                    )}
+                                  </td>
+                                  <td
+                                    className="py-3 pl-3 text-right whitespace-nowrap"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <div className="inline-flex items-center justify-end gap-2">
+                                      {draw.myEntry && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200">
+                                          <CircleCheck className="w-3 h-3" />
+                                          {draw.myEntry.ticketCount}
+                                        </span>
                                       )}
-                                    </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap">
                                       <button
                                         type="button"
                                         onClick={() => setRulesModalDraw(draw)}
-                                        className="betlink-blue-btn px-3 py-1 rounded text-xs font-semibold cursor-pointer"
+                                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
                                       >
-                                        View
+                                        Rules
                                       </button>
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="lg:col-span-4 betlink-card rounded-2xl p-5">
-                      <h3 className="font-display text-base font-bold text-white mb-4">
-                        Quick Actions
-                      </h3>
-                      <div className="space-y-2.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setScanError(null);
-                            setScanResult(null);
-                            setScanModalOpen(true);
-                          }}
-                          className="w-full betlink-gold-btn rounded-lg py-2.5 px-4 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <ReceiptText className="w-4 h-4" />
-                          <span>Verify / Scan Code</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('promotions')}
-                          className="w-full betlink-blue-btn rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Layers className="w-4 h-4" />
-                          <span>Browse All Draws</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('entries')}
-                          className="w-full betlink-blue-btn rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Ticket className="w-4 h-4" />
-                          <span>My Draw Entries ({overview?.myEntries.length ?? 0})</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('results')}
-                          className="w-full betlink-blue-btn rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Trophy className="w-4 h-4" />
-                          <span>Official Results ({overview?.publicResults.length ?? 0})</span>
-                        </button>
-                        {activeSlide && (
-                          <button
-                            type="button"
-                            onClick={() => setSecondScreenOpen(true)}
-                            className="w-full rounded-lg py-2.5 px-4 text-sm font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center gap-2 cursor-pointer"
-                          >
-                            <Maximize2 className="w-4 h-4 text-sky-400" />
-                            <span>Open Display View</span>
-                          </button>
-                        )}
+                                      <button
+                                        type="button"
+                                        disabled={!joinable}
+                                        onClick={() => openDrawDetail(draw, 'buy')}
+                                        className={`px-3 py-1 rounded text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 ${
+                                          joinable
+                                            ? 'betlink-gold-btn'
+                                            : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                        }`}
+                                      >
+                                        <Ticket className="w-3.5 h-3.5" />
+                                        <span>
+                                          {joinable
+                                            ? draw.myEntry
+                                              ? 'Add / Scan'
+                                              : 'Select & Join'
+                                            : 'Closed'}
+                                        </span>
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
                       </div>
-                    </div>
+                    )}
                   </section>
                 </div>
               )}
@@ -1027,12 +1182,12 @@ export function CustomerPortal({
                         .filter((p) => promoFilter === 'all' || p.status === promoFilter)
                         .map((promo) => {
                           const badge = STATUS_BADGES[promo.status];
-                          const entered = !!promo.myEntry;
                           const isActive = promo.status === 'active';
                           return (
                             <article
                               key={promo.id}
-                              className={`betlink-card rounded-2xl overflow-hidden flex flex-col ${
+                              onClick={() => openDrawDetail(promo, 'buy')}
+                              className={`betlink-card rounded-2xl overflow-hidden flex flex-col cursor-pointer hover:border-sky-400/60 transition-all ${
                                 isActive ? 'betlink-gold-ring' : ''
                               }`}
                             >
@@ -1057,101 +1212,46 @@ export function CustomerPortal({
                                 </div>
                               </div>
 
-                              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                                <div className="space-y-3">
+                              <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                                <div className="grid grid-cols-3 gap-2 text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-3">
                                   <div>
-                                    <p className="text-xs font-semibold text-sky-300">
-                                      {promo.drawType} · {promo.cycleMonths}-Month Cycle
-                                    </p>
-                                    <h2 className="font-display text-lg font-bold text-white mt-0.5">
-                                      {promo.title}
-                                    </h2>
-                                    <p className="text-sm text-slate-300 mt-1 line-clamp-2">
-                                      {promo.description}
-                                    </p>
+                                    <span className="text-slate-400 block">Selected Day</span>
+                                    <span className="text-amber-300 font-mono-tabular font-semibold">
+                                      {formatDrawDateDisplay(
+                                        promo.drawDate,
+                                        promo.drawScheduleMode,
+                                        promo.drawWeekdays
+                                      )}
+                                    </span>
                                   </div>
-
-                                  <div className="grid grid-cols-2 gap-2 text-xs rounded-xl bg-slate-950/70 border border-slate-800/80 p-3">
-                                    <div>
-                                      <span className="text-slate-400 block">Selected Day</span>
-                                      <span className="text-amber-300 font-mono-tabular font-semibold">
-                                        {formatDrawDateDisplay(
-                                          promo.drawDate,
-                                          promo.drawScheduleMode,
-                                          promo.drawWeekdays
-                                        )}
-                                      </span>
-                                    </div>
-                                    <div>
-                                      <span className="text-slate-400 block">Cycle Closes</span>
-                                      <span className="text-slate-100 font-mono-tabular font-semibold">
-                                        {formatDate(promo.closeDate)}
-                                      </span>
-                                    </div>
+                                  <div>
+                                    <span className="text-slate-400 block">Cycle Closes</span>
+                                    <span className="text-slate-100 font-mono-tabular font-semibold">
+                                      {formatDate(promo.closeDate)}
+                                    </span>
                                   </div>
-
-                                  {promo.prizes.length > 0 && (
-                                    <div className="space-y-1">
-                                      <p className="text-xs font-semibold text-slate-400">
-                                        Prize Pool
-                                      </p>
-                                      <div className="rounded-lg bg-amber-500/10 betlink-gold-ring px-3 py-2 text-xs text-amber-200">
-                                        <strong className="font-mono-tabular">
-                                          {promo.prizes[0].valueDisplay}
-                                        </strong>
-                                        {promo.prizes[0].description && (
-                                          <span className="block text-[11px] text-amber-100/80 mt-0.5 line-clamp-2">
-                                            {promo.prizes[0].description}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
+                                  <div className="text-right">
+                                    <span className="text-slate-400 block">
+                                      {getDrawEntryBadge(promo).label}
+                                    </span>
+                                    <span className="text-emerald-300 font-mono-tabular font-semibold">
+                                      {getDrawEntryBadge(promo).value}
+                                    </span>
+                                  </div>
                                 </div>
 
-                                <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-start">
                                   <button
                                     type="button"
-                                    onClick={() => setRulesModalDraw(promo)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setRulesModalDraw(promo);
+                                    }}
                                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200 cursor-pointer"
                                   >
                                     <FileText className="w-3.5 h-3.5" />
                                     <span>Official Rules</span>
                                   </button>
-
-                                  {entered && promo.myEntry ? (
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-xs font-semibold text-emerald-200">
-                                      <CircleCheck className="w-4 h-4" />
-                                      <span>
-                                        Entered ({promo.myEntry.ticketCount}{' '}
-                                        {promo.myEntry.ticketCount === 1 ? 'ticket' : 'tickets'})
-                                      </span>
-                                    </span>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      disabled={!isActive || enteringId === promo.id}
-                                      onClick={() => handleEnterPromotion(promo)}
-                                      className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 ${
-                                        isActive
-                                          ? 'betlink-gold-btn'
-                                          : 'bg-slate-800 text-slate-300 border border-slate-700'
-                                      }`}
-                                    >
-                                      <Ticket className="w-3.5 h-3.5" />
-                                      <span>
-                                        {enteringId === promo.id
-                                          ? 'Entering...'
-                                          : isActive
-                                            ? 'Enter Promotion'
-                                            : promo.status === 'draft'
-                                              ? 'Draft · Coming Soon'
-                                              : promo.status === 'completed'
-                                                ? 'Draw Completed'
-                                                : 'Opens Soon'}
-                                      </span>
-                                    </button>
-                                  )}
                                 </div>
                               </div>
                             </article>
@@ -1309,350 +1409,444 @@ export function CustomerPortal({
         </main>
       </div>
 
-      {secondScreenOpen && (
+      {joinModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Promotional display view"
-          className="fixed inset-0 z-50 betlink-canvas overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6"
+          aria-label="Join promotional draw"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto"
         >
-          <div className="max-w-[1600px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 border-b border-sky-500/20 pb-4">
-            <div className="flex items-center gap-4">
-              <BrandLogo size="md" subtitle="PROMOTIONAL DISPLAY VIEW" />
-              <div className="hidden md:block h-8 w-px bg-slate-800" />
-              <p className="hidden md:block text-xs text-slate-300">
-                Live promotional draw showcase, countdown timer, and campaign lineup
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {slideshowDraws.length > 1 && (
-                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-900/90 border border-slate-700 p-1">
-                  <button
-                    type="button"
-                    onClick={goPrevSlide}
-                    aria-label="Previous slide"
-                    className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsPlaying((p) => !p)}
-                    className="px-2.5 py-1 rounded text-xs font-semibold text-amber-300 hover:bg-slate-800 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    <span>{isPlaying ? 'Pause' : 'Play'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goNextSlide}
-                    aria-label="Next slide"
-                    className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => setSecondScreenOpen(false)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer"
-              >
-                <Minimize2 className="w-4 h-4 text-sky-400" />
-                <span>Exit Display</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
-            <div className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden relative min-h-[380px] p-7 flex flex-col justify-between">
-              {activeSlide && activeBillboardUrl ? (
-                <SmartPoster
-                  key={`fs-${activeSlide.id}`}
-                  src={activeBillboardUrl}
-                  alt={activeSlide.title}
-                  variant="showcase"
-                />
-              ) : (
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 80% 35%, rgba(250, 204, 21, 0.18), transparent 45%), radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.25), transparent 55%)',
-                  }}
-                />
-              )}
-
-              <div className="relative z-10 flex flex-col justify-between h-full gap-6">
-                <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <span className="font-display text-xs font-extrabold tracking-[0.24em] text-gold-3d">
-                    LUCKY DRAW CAMPAIGN SHOWCASE
-                  </span>
-                  {slideshowDraws.length > 0 && (
-                    <span className="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs font-mono-tabular text-sky-300">
-                      Slide {safeSlideIndex + 1} of {slideshowDraws.length}
-                    </span>
-                  )}
-                </div>
-
-                {activeSlide && (
-                  <div className={`space-y-4 ${activeBillboardUrl ? 'sm:max-w-[54%]' : ''}`}>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      {slideBadge && (
-                        <span
-                          className={`px-2.5 py-0.5 rounded text-xs font-semibold ${slideBadge.className}`}
-                        >
-                          {slideBadge.label}
-                        </span>
-                      )}
-                      <span className="font-mono-tabular text-xs text-sky-300">
-                        {activeSlide.campaignCode} · {activeSlide.drawType} ·{' '}
-                        {activeSlide.cycleMonths}-Month Cycle
-                      </span>
-                    </div>
-                    <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                      {activeSlide.title}
-                    </h2>
-                    <p className="text-base text-slate-100">{activeSlide.description}</p>
-                    <p className="text-xs text-slate-300 bg-slate-950/65 border border-slate-800/80 rounded-xl px-3.5 py-2.5">
-                      <strong className="text-sky-300">Official Rules:</strong> {activeSlide.rules}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                      {activeSlide.prizes.slice(0, 3).map((prize, idx) => (
-                        <div
-                          key={prize.id || idx}
-                          className="rounded-xl bg-amber-400/15 betlink-gold-ring px-4 py-2 text-xs text-amber-200"
-                        >
-                          <span className="block text-[10px] uppercase tracking-wider text-amber-200">
-                            {prize.title}
-                          </span>
-                          <strong className="font-display text-base text-gold-3d font-extrabold">
-                            {prize.valueDisplay}
-                          </strong>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {slideshowDraws.length > 0 && (
-                  <div className="flex items-center gap-2 pt-3 border-t border-slate-800/70 flex-wrap">
-                    {slideshowDraws.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSlideIndex(idx)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                          idx === safeSlideIndex
-                            ? 'betlink-gold-btn'
-                            : 'bg-slate-950/80 text-slate-300 border border-slate-800 hover:border-slate-600'
-                        }`}
-                      >
-                        {item.campaignCode}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 flex flex-col gap-5">
-              <div className="betlink-card rounded-2xl p-6">
-                <div className="flex items-center gap-2 text-amber-300 mb-4">
-                  <Clock className="w-5 h-5" />
-                  <h3 className="font-display text-lg font-bold text-white">Next Draw</h3>
-                </div>
-                <div className="grid grid-cols-4 gap-2 text-center bg-slate-950/80 border border-sky-500/20 rounded-xl p-3.5">
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-white">
-                      {countdown.days}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Days</p>
-                  </div>
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-white">
-                      {countdown.hours}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Hrs</p>
-                  </div>
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-white">
-                      {countdown.minutes}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Min</p>
-                  </div>
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-amber-300">
-                      {countdown.seconds}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Sec</p>
-                  </div>
-                </div>
-                {countdownTarget && (
-                  <div className="mt-4 space-y-1.5 text-xs">
-                    <p className="text-white font-semibold truncate">{countdownTarget.title}</p>
-                    <p className="text-slate-400">
-                      Schedule:{' '}
-                      <span className="text-amber-300 font-mono-tabular font-semibold">
-                        {formatDrawDateDisplay(
-                          countdownTarget.drawDate,
-                          countdownTarget.drawScheduleMode,
-                          countdownTarget.drawWeekdays
-                        )}
-                      </span>
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="betlink-card rounded-2xl p-6 flex-1 flex flex-col">
-                <h3 className="font-display text-base font-bold text-white flex items-center justify-between gap-2 mb-3">
-                  <span className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-amber-400" />
-                    <span>All Campaign Lineup</span>
-                  </span>
-                  <span className="text-xs font-mono-tabular text-sky-300">
-                    {slideshowDraws.length} draws
-                  </span>
-                </h3>
-                <div className="space-y-2 overflow-y-auto pr-1">
-                  {slideshowDraws.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSlideIndex(idx)}
-                      className={`w-full text-left rounded-xl px-3 py-2.5 border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                        idx === safeSlideIndex
-                          ? 'bg-sky-950/60 border-sky-400/50 text-white'
-                          : 'bg-slate-950/50 border-slate-800/80 text-slate-300 hover:bg-slate-900/80'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold truncate">{item.title}</p>
-                        <p className="text-[11px] font-mono-tabular text-slate-400 truncate">
-                          {item.campaignCode} ·{' '}
-                          {formatDrawDateDisplay(
-                            item.drawDate,
-                            item.drawScheduleMode,
-                            item.drawWeekdays
-                          )}
-                        </p>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
-                          STATUS_BADGES[item.status].className
-                        }`}
-                      >
-                        {STATUS_BADGES[item.status].label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {scanModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-          <div className="w-full max-w-md betlink-card rounded-2xl p-6 space-y-4">
+          <canvas ref={canvasRef} className="hidden" />
+          <div className="w-full max-w-lg betlink-card rounded-2xl p-6 space-y-4 my-auto border border-sky-400/35">
             <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
               <div>
-                <p className="text-xs font-mono-tabular text-amber-300">SCAN &amp; VERIFY ENTRY</p>
+                <p className="text-xs font-mono-tabular text-amber-300">
+                  SELECT &amp; JOIN DRAW
+                </p>
                 <h3 className="font-display text-lg font-bold text-white">
-                  Verify Ticket or Voucher Code
+                  Scan Ticket / Voucher or Buy Ticket
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setScanModalOpen(false)}
-                aria-label="Close verification dialog"
+                onClick={closeJoinModal}
+                aria-label="Close join draw dialog"
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleVerifyEntry} className="space-y-3">
-              <div>
-                <label htmlFor="punter-scan-code-input" className="block text-xs text-slate-300 mb-1.5">
-                  Voucher Code or Ticket Reference
-                </label>
-                <input
-                  id="punter-scan-code-input"
-                  type="text"
-                  required
-                  value={scanCode}
-                  onChange={(e) => setScanCode(e.target.value.toUpperCase())}
-                  placeholder="e.g. DM-XXXX or TKT-XXXXXX"
-                  className="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-tabular placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
-                />
+            {joinableDraws.length === 0 ? (
+              <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-6 text-center text-sm text-slate-300">
+                No promotional draws are currently open for entry.
               </div>
-
-              {scanError && (
-                <div
-                  role="alert"
-                  className="rounded-lg bg-red-950/70 border border-red-500/40 px-3 py-2 text-xs text-red-200"
-                >
-                  {scanError}
+            ) : (
+              <>
+                <div>
+                  <label
+                    htmlFor="punter-select-draw"
+                    className="block text-xs font-semibold text-slate-300 mb-1.5"
+                  >
+                    Selected Promotional Draw
+                  </label>
+                  <select
+                    id="punter-select-draw"
+                    value={selectedJoinDraw?.id || ''}
+                    onChange={(e) => {
+                      setSelectedJoinDrawId(e.target.value);
+                      setScanError(null);
+                      setScanResult(null);
+                      setBuyError(null);
+                      setBuyReceipt(null);
+                    }}
+                    className="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                  >
+                    {joinableDraws.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.title} ({d.campaignCode}) · {STATUS_BADGES[d.status].label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              )}
 
-              {scanResult && (
-                <div
-                  className={`rounded-xl bg-slate-950/85 border p-3.5 space-y-2 text-xs ${
-                    scanResult.eligible ? 'border-emerald-500/40' : 'border-amber-500/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 font-semibold ${
-                        scanResult.eligible ? 'text-emerald-300' : 'text-amber-300'
-                      }`}
-                    >
-                      <CircleCheck className="w-4 h-4" />
-                      <span>
-                        {scanResult.kind === 'voucher' ? 'Voucher Found' : 'Ticket Found'} ·{' '}
-                        {scanResult.code}
+                {selectedJoinDraw && (
+                  <div className="rounded-xl bg-slate-950/75 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <p className="font-semibold text-white">{selectedJoinDraw.title}</p>
+                      <p className="text-[11px] text-slate-400 font-mono-tabular">
+                        {selectedJoinDraw.campaignCode} · Draw:{' '}
+                        {formatDrawDateDisplay(
+                          selectedJoinDraw.drawDate,
+                          selectedJoinDraw.drawScheduleMode,
+                          selectedJoinDraw.drawWeekdays
+                        )}
+                      </p>
+                    </div>
+                    {selectedJoinDraw.prizes[0] && (
+                      <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold">
+                        {selectedJoinDraw.prizes[0].valueDisplay}
                       </span>
-                    </span>
-                    <span className="font-mono-tabular text-amber-300 font-bold">
-                      {scanResult.ticketCount}{' '}
-                      {scanResult.ticketCount === 1 ? 'ticket' : 'tickets'}
-                    </span>
+                    )}
                   </div>
-                  {!scanResult.eligible && (
-                    <p className="text-amber-200">
-                      This entry is currently void or ineligible.
-                    </p>
-                  )}
-                  <p className="text-white font-semibold">
-                    {scanResult.drawTitle}{' '}
-                    <span className="font-mono-tabular text-sky-300">
-                      ({scanResult.campaignCode})
-                    </span>
-                  </p>
-                </div>
-              )}
+                )}
 
-              <div className="flex items-center justify-end gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setScanModalOpen(false)}
-                  className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={scanVerifying}
-                  className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
-                >
-                  {scanVerifying ? 'Checking...' : 'Verify Code'}
-                </button>
-              </div>
-            </form>
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950/85 border border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setJoinMode('scan');
+                      setBuyError(null);
+                    }}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      joinMode === 'scan'
+                        ? 'betlink-gold-btn'
+                        : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                    }`}
+                  >
+                    <QrCode className="w-4 h-4" />
+                    <span>Scan Ticket / Voucher</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopCamera();
+                      setJoinMode('buy');
+                      setScanError(null);
+                    }}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      joinMode === 'buy'
+                        ? 'betlink-gold-btn'
+                        : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                    }`}
+                  >
+                    <Ticket className="w-4 h-4" />
+                    <span>Buy Ticket</span>
+                  </button>
+                </div>
+
+                {joinMode === 'scan' ? (
+                  <div className="space-y-3">
+                    <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-sky-500/30 aspect-video flex flex-col items-center justify-center p-4 text-center">
+                      {cameraActive ? (
+                        <>
+                          <video
+                            ref={videoRef}
+                            playsInline
+                            muted
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                          <div className="relative z-10 w-44 h-28 border-2 border-amber-400/85 rounded-lg shadow-[0_0_0_9999px_rgba(3,9,23,0.45)] flex items-center justify-center">
+                            <div className="w-full h-0.5 bg-sky-400/90 animate-pulse" />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="space-y-2">
+                          <QrCode className="w-10 h-10 text-sky-400 mx-auto" />
+                          <p className="text-xs text-slate-300 max-w-xs">
+                            Start your camera to scan a ticket or voucher QR/barcode, upload an
+                            image, or enter the code below.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {scanWarning && (
+                      <p className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2">
+                        {scanWarning}
+                      </p>
+                    )}
+
+                    {scanInfo && (
+                      <p className="text-[11px] text-sky-300 font-mono-tabular text-center">
+                        {scanInfo}
+                      </p>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {cameraActive ? (
+                        <button
+                          type="button"
+                          onClick={stopCamera}
+                          className="py-2 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <CameraOff className="w-4 h-4" />
+                          <span>Stop Camera</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleStartCamera}
+                          className="betlink-blue-btn py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Camera className="w-4 h-4" />
+                          <span>Start Camera</span>
+                        </button>
+                      )}
+
+                      <label className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <ImageUp className="w-4 h-4 text-amber-400" />
+                        <span>Scan Image</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          capture="environment"
+                          onChange={handleImageScan}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    <form onSubmit={handleVerifyEntry} className="space-y-3">
+                      <div>
+                        <label
+                          htmlFor="punter-scan-code-input"
+                          className="block text-xs text-slate-300 mb-1.5"
+                        >
+                          Voucher Code or Ticket Reference
+                        </label>
+                        <input
+                          id="punter-scan-code-input"
+                          type="text"
+                          required
+                          value={scanCode}
+                          onChange={(e) => setScanCode(e.target.value.toUpperCase())}
+                          placeholder="e.g. DM-XXXX or TKT-XXXXXX"
+                          className="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono-tabular placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+
+                      {scanError && (
+                        <div
+                          role="alert"
+                          className="rounded-lg bg-red-950/70 border border-red-500/40 px-3 py-2 text-xs text-red-200"
+                        >
+                          {scanError}
+                        </div>
+                      )}
+
+                      {scanResult && (
+                        <div
+                          className={`rounded-xl bg-slate-950/85 border p-3.5 space-y-2 text-xs ${
+                            scanResult.eligible
+                              ? 'border-emerald-500/40'
+                              : 'border-amber-500/40'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 font-semibold ${
+                                scanResult.eligible ? 'text-emerald-300' : 'text-amber-300'
+                              }`}
+                            >
+                              <CircleCheck className="w-4 h-4" />
+                              <span>
+                                {scanResult.kind === 'voucher'
+                                  ? 'Joined via Voucher'
+                                  : 'Joined via Ticket'}{' '}
+                                · {scanResult.code}
+                              </span>
+                            </span>
+                            <span className="font-mono-tabular text-amber-300 font-bold">
+                              {scanResult.ticketCount}{' '}
+                              {scanResult.ticketCount === 1 ? 'ticket' : 'tickets'}
+                            </span>
+                          </div>
+                          {!scanResult.eligible && (
+                            <p className="text-amber-200">
+                              This entry is currently void or ineligible.
+                            </p>
+                          )}
+                          <p className="text-white font-semibold">
+                            {scanResult.drawTitle}{' '}
+                            <span className="font-mono-tabular text-sky-300">
+                              ({scanResult.campaignCode})
+                            </span>
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-end gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={closeJoinModal}
+                          className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                        >
+                          {scanResult?.eligible ? 'Done' : 'Cancel'}
+                        </button>
+                        {scanResult?.eligible ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              closeJoinModal();
+                              navigateTab('entries');
+                            }}
+                            className="betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+                          >
+                            View My Entries
+                          </button>
+                        ) : (
+                          <button
+                            type="submit"
+                            disabled={scanVerifying}
+                            className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-60"
+                          >
+                            {scanVerifying ? 'Joining...' : 'Verify & Join Draw'}
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  </div>
+                ) : (
+                  <form onSubmit={handleBuyTicketSubmit} className="space-y-3.5">
+                    <div>
+                      <label
+                        htmlFor="punter-ticket-qty"
+                        className="block text-xs text-slate-300 mb-1.5"
+                      >
+                        Number of Tickets
+                      </label>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {[1, 2, 5, 10].map((qty) => (
+                          <button
+                            key={qty}
+                            type="button"
+                            onClick={() => setBuyTicketCount(qty)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-mono-tabular border cursor-pointer transition-colors ${
+                              buyTicketCount === qty
+                                ? 'bg-sky-600 border-sky-400 text-white'
+                                : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                            }`}
+                          >
+                            {qty}x
+                          </button>
+                        ))}
+                        <input
+                          id="punter-ticket-qty"
+                          type="number"
+                          min={1}
+                          max={100}
+                          required
+                          value={buyTicketCount}
+                          onChange={(e) =>
+                            setBuyTicketCount(
+                              Math.min(100, Math.max(1, Number(e.target.value) || 1))
+                            )
+                          }
+                          className="w-24 rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-sm text-white font-mono-tabular focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          htmlFor="punter-buy-name"
+                          className="block text-xs text-slate-300 mb-1"
+                        >
+                          Your Name (Optional)
+                        </label>
+                        <input
+                          id="punter-buy-name"
+                          type="text"
+                          value={buyFullName}
+                          onChange={(e) => setBuyFullName(e.target.value)}
+                          placeholder="Full name"
+                          className="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="punter-buy-phone"
+                          className="block text-xs text-slate-300 mb-1"
+                        >
+                          Phone Number (Optional)
+                        </label>
+                        <input
+                          id="punter-buy-phone"
+                          type="tel"
+                          value={buyPhone}
+                          onChange={(e) => setBuyPhone(e.target.value)}
+                          placeholder="For winner notification"
+                          className="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                    </div>
+
+                    {buyError && (
+                      <div
+                        role="alert"
+                        className="rounded-lg bg-red-950/70 border border-red-500/40 px-3 py-2 text-xs text-red-200"
+                      >
+                        {buyError}
+                      </div>
+                    )}
+
+                    {buyReceipt && (
+                      <div className="rounded-xl bg-emerald-950/60 border border-emerald-500/40 p-3.5 space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between gap-2 text-emerald-300 font-semibold">
+                          <span className="inline-flex items-center gap-1.5">
+                            <CircleCheck className="w-4 h-4" />
+                            <span>Ticket Purchased &amp; Joined Draw</span>
+                          </span>
+                          <span className="font-mono-tabular text-amber-300 font-bold">
+                            {buyReceipt.ticketCount}{' '}
+                            {buyReceipt.ticketCount === 1 ? 'ticket' : 'tickets'}
+                          </span>
+                        </div>
+                        <p className="text-white font-semibold">
+                          {buyReceipt.drawTitle}{' '}
+                          <span className="font-mono-tabular text-sky-300">
+                            ({buyReceipt.campaignCode})
+                          </span>
+                        </p>
+                        <p className="text-slate-300">
+                          Ticket Reference:{' '}
+                          <strong className="font-mono-tabular text-amber-300">
+                            {buyReceipt.externalRef}
+                          </strong>
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-end gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={closeJoinModal}
+                        className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                      >
+                        {buyReceipt ? 'Done' : 'Cancel'}
+                      </button>
+                      {buyReceipt ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            closeJoinModal();
+                            navigateTab('entries');
+                          }}
+                          className="betlink-blue-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+                        >
+                          View My Entries
+                        </button>
+                      ) : (
+                        <button
+                          type="submit"
+                          disabled={buyingTicket}
+                          className="betlink-gold-btn px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                        >
+                          <Ticket className="w-4 h-4" />
+                          <span>
+                            {buyingTicket
+                              ? 'Issuing Ticket...'
+                              : `Buy ${buyTicketCount} ${buyTicketCount === 1 ? 'Ticket' : 'Tickets'} & Join`}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                )}
+              </>
+            )}
           </div>
         </div>
       )}

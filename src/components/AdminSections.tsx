@@ -8,8 +8,6 @@ import {
   CalendarCheck2,
   CalendarClock,
   ChartColumn,
-  ChevronLeft,
-  ChevronRight,
   CircleCheck,
   CircleX,
   Clock,
@@ -22,10 +20,6 @@ import {
   House,
   Layers,
   LogOut,
-  Maximize2,
-  Minimize2,
-  Pause,
-  Play,
   Plus,
   RefreshCw,
   Search,
@@ -247,8 +241,6 @@ export function DashboardView({
 }: DashboardViewProps) {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [slideIndex, setSlideIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [secondScreenOpen, setSecondScreenOpen] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 1000);
@@ -271,21 +263,12 @@ export function DashboardView({
     .sort((a, b) => SLIDE_STATUS_PRIORITY[a.status] - SLIDE_STATUS_PRIORITY[b.status]);
 
   useEffect(() => {
-    if (!isPlaying || slideshowDraws.length <= 1) return;
+    if (slideshowDraws.length <= 1) return;
     const id = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % slideshowDraws.length);
     }, 6000);
     return () => clearInterval(id);
-  }, [isPlaying, slideshowDraws.length]);
-
-  useEffect(() => {
-    if (!secondScreenOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSecondScreenOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [secondScreenOpen]);
+  }, [slideshowDraws.length]);
 
   const safeSlideIndex = slideshowDraws.length > 0 ? slideIndex % slideshowDraws.length : 0;
   const activeSlide = slideshowDraws[safeSlideIndex] ?? null;
@@ -297,18 +280,6 @@ export function DashboardView({
       : nextDraw;
   const countdown = getCountdown(getNextDrawIso(countdownTarget, nowMs), nowMs);
   const dueNotifications = (summary?.cycleNotifications || []).filter((n) => n.status === 'due');
-  const slideTopPrize = activeSlide?.prizes?.[0];
-  const slideBadge = activeSlide ? STATUS_BADGES[activeSlide.status] : null;
-
-  function goPrevSlide() {
-    if (slideshowDraws.length <= 1) return;
-    setSlideIndex((prev) => (prev - 1 + slideshowDraws.length) % slideshowDraws.length);
-  }
-
-  function goNextSlide() {
-    if (slideshowDraws.length <= 1) return;
-    setSlideIndex((prev) => (prev + 1) % slideshowDraws.length);
-  }
 
   return (
     <div className="space-y-6">
@@ -368,186 +339,77 @@ export function DashboardView({
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden relative min-h-[290px] flex flex-col justify-between p-6">
-          {activeSlide && activeBillboardUrl ? (
-            <SmartPoster
-              key={activeSlide.id}
-              src={activeBillboardUrl}
-              alt={activeSlide.title}
-              variant="showcase"
-            />
-          ) : (
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'radial-gradient(circle at 80% 35%, rgba(250, 204, 21, 0.16), transparent 42%), radial-gradient(circle at 35% 20%, rgba(56, 189, 248, 0.25), transparent 55%)',
-              }}
-            />
-          )}
+        <div className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden flex flex-col">
+          <div className="px-5 py-3.5 border-b border-slate-800/80 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <BrandLogo size="sm" />
+              <span className="font-display text-xs font-extrabold tracking-[0.22em] text-gold-3d">
+                LUCKY DRAW CAMPAIGN
+              </span>
+            </div>
+          </div>
 
-          <div className="relative z-10 flex flex-col justify-between h-full gap-4">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <BrandLogo size="sm" />
-                <span className="font-display text-xs font-extrabold tracking-[0.22em] text-gold-3d">
-                  LUCKY DRAW CAMPAIGN
-                </span>
-              </div>
+          {activeSlide ? (
+            <>
+              {activeBillboardUrl && (
+                <div className="bg-slate-950 border-b border-slate-800/80 flex-1 flex items-center">
+                  <SmartPoster
+                    key={activeSlide.id}
+                    src={activeBillboardUrl}
+                    alt={activeSlide.title}
+                    variant="hero"
+                  />
+                </div>
+              )}
 
-              <div className="flex items-center gap-2 flex-wrap">
-                {slideshowDraws.length > 0 && (
-                  <span className="px-2.5 py-1 rounded-md bg-slate-950/80 border border-slate-700/80 text-[11px] font-mono-tabular text-slate-200">
-                    Draw {safeSlideIndex + 1} / {slideshowDraws.length}
-                  </span>
-                )}
-                {slideshowDraws.length > 1 && (
-                  <div className="inline-flex items-center gap-1 rounded-lg bg-slate-950/80 border border-slate-700/80 p-0.5">
+              <div className="px-5 py-3.5 bg-[#050C1D]/90 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {slideshowDraws.map((item, idx) => (
                     <button
+                      key={item.id}
                       type="button"
-                      onClick={goPrevSlide}
-                      aria-label="Previous draw slide"
-                      className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsPlaying((p) => !p)}
-                      aria-label={isPlaying ? 'Pause draw slideshow' : 'Play draw slideshow'}
-                      title={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-                      className="p-1.5 rounded text-amber-300 hover:text-amber-200 hover:bg-slate-800 cursor-pointer"
-                    >
-                      {isPlaying ? (
-                        <Pause className="w-3.5 h-3.5" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={goNextSlide}
-                      aria-label="Next draw slide"
-                      className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+                      onClick={() => setSlideIndex(idx)}
+                      aria-label={`Show draw ${item.title}`}
+                      title={`${item.campaignCode} · ${item.title}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        idx === safeSlideIndex
+                          ? 'w-7 betlink-gold-dot'
+                          : 'w-2.5 bg-slate-600 hover:bg-slate-400'
+                      }`}
+                    />
+                  ))}
+                </div>
                 <button
                   type="button"
-                  onClick={() => setSecondScreenOpen(true)}
-                  title="Open full-screen info board"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950/85 hover:bg-slate-800 border border-sky-500/35 text-[11px] font-semibold text-sky-300 cursor-pointer"
+                  onClick={() => onViewDraw(activeSlide)}
+                  className="betlink-blue-btn px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Display View</span>
+                  <span>Inspect Draw</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
+            </>
+          ) : (
+            <div className="p-6 flex-1 flex flex-col justify-center">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Ready for Your Next Four-Month Campaign
+              </h2>
+              <p className="text-sm text-slate-300 mt-1.5 max-w-xl">
+                Create a promotional draw with custom posters, multi-tier prizes, CSV/Excel
+                entrant imports, and automated cycle scheduling.
+              </p>
+              {canCreate && (
+                <button
+                  type="button"
+                  onClick={onCreateDraw}
+                  className="mt-4 w-fit betlink-gold-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Create First Draw
+                </button>
+              )}
             </div>
-
-            {activeSlide ? (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {slideBadge && (
-                    <span
-                      className={`px-2.5 py-0.5 rounded text-[11px] font-semibold ${slideBadge.className}`}
-                    >
-                      {slideBadge.label}
-                    </span>
-                  )}
-                  <span className="px-2 py-0.5 rounded bg-slate-950/75 border border-slate-700/80 text-[11px] font-mono-tabular text-sky-300">
-                    {activeSlide.campaignCode}
-                  </span>
-                  <span className="text-xs text-slate-300">
-                    {activeSlide.drawType} · Cycle #{activeSlide.cycleIndex} (
-                    {activeSlide.cycleLabel})
-                  </span>
-                </div>
-
-                <div className={activeBillboardUrl ? 'sm:max-w-[54%]' : ''}>
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                    {activeSlide.title}
-                  </h2>
-                  <p className="text-sm text-slate-200 mt-1.5 max-w-xl line-clamp-2">
-                    {activeSlide.description}
-                  </p>
-                </div>
-
-                <div className={`flex flex-wrap items-center gap-2.5 pt-1 ${activeBillboardUrl ? 'sm:max-w-[56%]' : ''}`}>
-                  {slideTopPrize && (
-                    <div className="rounded-lg betlink-gold-frame px-3 py-1.5 font-display text-xs sm:text-sm font-extrabold text-[#1a1002]">
-                      Prize: {slideTopPrize.valueDisplay}
-                    </div>
-                  )}
-                  <div className="rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-1.5 text-xs text-slate-200 font-mono-tabular">
-                    Draw:{' '}
-                    <strong className="text-amber-300">
-                      {formatDrawDateDisplay(
-                        activeSlide.drawDate,
-                        activeSlide.drawScheduleMode,
-                        activeSlide.drawWeekdays
-                      )}
-                    </strong>
-                  </div>
-                  <div className="rounded-lg bg-slate-950/80 border border-slate-700/80 px-3 py-1.5 text-xs text-slate-200 font-mono-tabular">
-                    Closes: <strong>{formatDate(activeSlide.closeDate)}</strong>
-                  </div>
-                  <span className="text-xs text-slate-300 font-mono-tabular">
-                    {activeSlide.eligibleEntrants.toLocaleString()} eligible entrants ·{' '}
-                    {activeSlide.eligibleTickets.toLocaleString()} tickets
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-800/70 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {slideshowDraws.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSlideIndex(idx)}
-                        aria-label={`Show draw ${item.title}`}
-                        title={`${item.campaignCode} · ${item.title}`}
-                        className={`h-2 rounded-full transition-all cursor-pointer ${
-                          idx === safeSlideIndex
-                            ? 'w-7 betlink-gold-dot'
-                            : 'w-2.5 bg-slate-600 hover:bg-slate-400'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onViewDraw(activeSlide)}
-                    className="betlink-blue-btn px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span>Inspect Draw</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  Ready for Your Next Four-Month Campaign
-                </h2>
-                <p className="text-sm text-slate-300 mt-1.5 max-w-xl">
-                  Create a promotional draw with custom posters, multi-tier prizes, CSV/Excel
-                  entrant imports, and automated cycle scheduling.
-                </p>
-                {canCreate && (
-                  <button
-                    type="button"
-                    onClick={onCreateDraw}
-                    className="mt-4 betlink-gold-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Create First Draw
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          )}
         </div>
 
         <div className="lg:col-span-4 betlink-card rounded-2xl p-5 flex flex-col justify-between">
@@ -916,311 +778,6 @@ export function DashboardView({
         </div>
       </section>
 
-      {secondScreenOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="DRAWMASTER Second Screen Information Board"
-          className="fixed inset-0 z-50 betlink-canvas overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6"
-        >
-          <div className="max-w-[1600px] w-full mx-auto flex items-center justify-between gap-4 border-b border-sky-500/20 pb-4">
-            <div className="flex items-center gap-4 flex-wrap">
-              <BrandLogo size="md" subtitle="LIVE DRAW INFORMATION BOARD" />
-            </div>
-            <div className="flex items-center gap-2.5">
-              {slideshowDraws.length > 1 && (
-                <div className="inline-flex items-center gap-1 rounded-xl bg-slate-900/90 border border-slate-700 p-1">
-                  <button
-                    type="button"
-                    onClick={goPrevSlide}
-                    aria-label="Previous slide"
-                    className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsPlaying((p) => !p)}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    <span>{isPlaying ? 'Auto-Playing' : 'Paused'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goNextSlide}
-                    aria-label="Next slide"
-                    className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => setSecondScreenOpen(false)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white cursor-pointer"
-              >
-                <Minimize2 className="w-4 h-4 text-sky-400" />
-                <span>Exit Display</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="max-w-[1600px] w-full mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
-                <Calendar className="w-6 h-6 text-sky-400" />
-              </div>
-              <div>
-                <p className="font-mono-tabular text-3xl font-bold text-white">
-                  {String(metrics.upcomingDraws).padStart(2, '0')}
-                </p>
-                <p className="text-xs text-slate-400">Active & Upcoming Draws</p>
-              </div>
-            </div>
-            <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
-                <Users className="w-6 h-6 text-emerald-400" />
-              </div>
-              <div>
-                <p className="font-mono-tabular text-3xl font-bold text-white">
-                  {metrics.eligibleEntrants.toLocaleString()}
-                </p>
-                <p className="text-xs text-slate-400">
-                  Eligible Entrants · {metrics.totalEntrants.toLocaleString()} total
-                </p>
-              </div>
-            </div>
-            <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
-                <Trophy className="w-6 h-6 text-amber-400" />
-              </div>
-              <div>
-                <p className="font-mono-tabular text-3xl font-bold text-white">
-                  {metrics.winnersRecorded}
-                </p>
-                <p className="text-xs text-slate-400">Winners Approved</p>
-              </div>
-            </div>
-            <div className="betlink-card rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center shrink-0">
-                <Archive className="w-6 h-6 text-purple-400" />
-              </div>
-              <div>
-                <p className="font-mono-tabular text-3xl font-bold text-white">
-                  {String(metrics.archivedDraws).padStart(2, '0')}
-                </p>
-                <p className="text-xs text-slate-400">Archived Draws</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
-            <div className="lg:col-span-8 betlink-card betlink-gold-ring rounded-2xl overflow-hidden relative min-h-[380px] p-7 flex flex-col justify-between">
-              {activeSlide && activeBillboardUrl ? (
-                <SmartPoster
-                  key={`fs-${activeSlide.id}`}
-                  src={activeBillboardUrl}
-                  alt={activeSlide.title}
-                  variant="showcase"
-                />
-              ) : (
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 80% 35%, rgba(250, 204, 21, 0.18), transparent 45%), radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.25), transparent 55%)',
-                  }}
-                />
-              )}
-
-              <div className="relative z-10 flex flex-col justify-between h-full gap-6">
-                <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <span className="font-display text-xs font-extrabold tracking-[0.24em] text-gold-3d">
-                    LUCKY DRAW CAMPAIGN SHOWCASE
-                  </span>
-                  {slideshowDraws.length > 0 && (
-                    <span className="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs font-mono-tabular text-sky-300">
-                      Slide {safeSlideIndex + 1} of {slideshowDraws.length}
-                    </span>
-                  )}
-                </div>
-
-                {activeSlide ? (
-                  <div className={`space-y-4 ${activeBillboardUrl ? 'sm:max-w-[54%]' : ''}`}>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      {slideBadge && (
-                        <span
-                          className={`px-2.5 py-0.5 rounded text-xs font-semibold ${slideBadge.className}`}
-                        >
-                          {slideBadge.label}
-                        </span>
-                      )}
-                      <span className="font-mono-tabular text-xs text-sky-300">
-                        {activeSlide.campaignCode} · {activeSlide.drawType} · {activeSlide.cycleMonths}-Month Cycle
-                      </span>
-                    </div>
-                    <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                      {activeSlide.title}
-                    </h2>
-                    <p className="text-base text-slate-100">{activeSlide.description}</p>
-                    <p className="text-xs text-slate-300 bg-slate-950/65 border border-slate-800/80 rounded-xl px-3.5 py-2.5">
-                      <strong className="text-sky-300">Official Rules:</strong> {activeSlide.rules}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                      {activeSlide.prizes.slice(0, 3).map((prize, idx) => (
-                        <div
-                          key={prize.id || idx}
-                          className="rounded-xl bg-amber-400/15 betlink-gold-ring px-4 py-2 text-xs text-amber-200"
-                        >
-                          <span className="block text-[10px] uppercase tracking-wider text-amber-200">
-                            {prize.title}
-                          </span>
-                          <strong className="font-display text-base text-gold-3d font-extrabold">
-                            {prize.valueDisplay}
-                          </strong>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <h2 className="font-display text-3xl font-extrabold text-white">
-                      Ready for Your Next Four-Month Campaign
-                    </h2>
-                    <p className="text-sm text-slate-300 mt-2 max-w-xl">
-                      No promotional draws created yet. Create your first draw campaign to display
-                      live posters, prizes, and countdowns here.
-                    </p>
-                  </div>
-                )}
-
-                {slideshowDraws.length > 0 && (
-                  <div className="flex items-center gap-2 pt-3 border-t border-slate-800/70 flex-wrap">
-                    {slideshowDraws.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSlideIndex(idx)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                          idx === safeSlideIndex
-                            ? 'betlink-gold-btn'
-                            : 'bg-slate-950/80 text-slate-300 border border-slate-800 hover:border-slate-600'
-                        }`}
-                      >
-                        {item.campaignCode}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 flex flex-col gap-5">
-              <div className="betlink-card rounded-2xl p-6">
-                <div className="flex items-center gap-2 text-amber-300 mb-4">
-                  <Clock className="w-5 h-5" />
-                  <h3 className="font-display text-lg font-bold text-white">Next Draw</h3>
-                </div>
-                <div className="grid grid-cols-4 gap-2 text-center bg-slate-950/80 border border-sky-500/20 rounded-xl p-3.5">
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-white">
-                      {countdown.days}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Days</p>
-                  </div>
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-white">
-                      {countdown.hours}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Hrs</p>
-                  </div>
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-white">
-                      {countdown.minutes}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Min</p>
-                  </div>
-                  <div>
-                    <p className="font-mono-tabular text-3xl font-bold text-amber-300">
-                      {countdown.seconds}
-                    </p>
-                    <p className="text-[11px] text-slate-400">Sec</p>
-                  </div>
-                </div>
-                {countdownTarget ? (
-                  <div className="mt-4 space-y-1.5 text-xs">
-                    <p className="text-white font-semibold truncate">{countdownTarget.title}</p>
-                    <p className="text-slate-400">
-                      Schedule:{' '}
-                      <span className="text-amber-300 font-mono-tabular font-semibold">
-                        {formatDrawDateDisplay(
-                          countdownTarget.drawDate,
-                          countdownTarget.drawScheduleMode,
-                          countdownTarget.drawWeekdays
-                        )}
-                      </span>
-                    </p>
-                  </div>
-                ) : (
-                  <p className="mt-4 text-xs text-slate-400">
-                    No active or upcoming draw scheduled yet.
-                  </p>
-                )}
-              </div>
-
-              <div className="betlink-card rounded-2xl p-6 flex-1 flex flex-col">
-                <h3 className="font-display text-base font-bold text-white flex items-center justify-between gap-2 mb-3">
-                  <span className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-amber-400" />
-                    <span>All Campaign Lineup</span>
-                  </span>
-                  <span className="text-xs font-mono-tabular text-sky-300">
-                    {slideshowDraws.length} draws
-                  </span>
-                </h3>
-                {slideshowDraws.length === 0 ? (
-                  <p className="text-xs text-slate-400">
-                    No promotional draws created yet. Create your first draw campaign to manage
-                    entrants, prizes, and monthly cycles.
-                  </p>
-                ) : (
-                  <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-                    {slideshowDraws.map((d, idx) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => setSlideIndex(idx)}
-                        className={`w-full text-left rounded-xl px-3 py-2 border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                          idx === safeSlideIndex
-                            ? 'bg-sky-950/70 border-sky-400/50 text-white'
-                            : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold truncate">{d.title}</p>
-                          <p className="text-[11px] font-mono-tabular text-slate-400 truncate">
-                            {d.campaignCode} ·{' '}
-                            {formatDrawDateDisplay(d.drawDate, d.drawScheduleMode, d.drawWeekdays)}
-                          </p>
-                        </div>
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
-                            STATUS_BADGES[d.status].className
-                          }`}
-                        >
-                          {STATUS_BADGES[d.status].label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

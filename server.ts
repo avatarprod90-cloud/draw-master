@@ -855,6 +855,146 @@ app.get(
   })
 );
 
+app.get(
+  '/api/public/draws/:id',
+  asyncHandler(async (req, res) => {
+    const row = await queryOne<Record<string, unknown>>(
+      "SELECT * FROM draws WHERE id = $1 AND status != 'archived'",
+      [req.params.id]
+    );
+    if (!row) {
+      res.status(404).json({ error: 'Draw not found' });
+      return;
+    }
+
+    const [draw, entrantsRes, winnersRes, vouchersRes] = await Promise.all([
+      buildDrawDto(row),
+      query<Record<string, unknown>>(
+        'SELECT id, draw_id, external_ref, full_name, ticket_count, eligible, created_at FROM entrants WHERE draw_id = $1 ORDER BY created_at DESC LIMIT 200',
+        [req.params.id]
+      ),
+      query<Record<string, unknown>>(
+        "SELECT id, prize_title, prize_value, entrant_name, entrant_ref, approval_status, approved_at, selected_at, audit_receipt_hash FROM winners WHERE draw_id = $1 AND approval_status = 'approved' ORDER BY approved_at DESC",
+        [req.params.id]
+      ),
+      query<Record<string, unknown>>(
+        'SELECT id, voucher_code, holder_name, ticket_count, status, created_at, redeemed_at FROM vouchers WHERE draw_id = $1 ORDER BY created_at DESC LIMIT 200',
+        [req.params.id]
+      ),
+    ]);
+
+    const entrants = entrantsRes.rows.map((e) => ({
+      id: String(e.id),
+      drawId: String(e.draw_id),
+      externalRef: String(e.external_ref),
+      fullName: maskWinnerName(String(e.full_name || 'Participant')),
+      email: '',
+      phone: '',
+      ticketCount: Number(e.ticket_count || 1),
+      eligible: Boolean(e.eligible),
+      notes: '',
+      createdAt: toIso(e.created_at),
+    }));
+
+    const winners = winnersRes.rows.map((w) => ({
+      id: String(w.id),
+      drawId: String(req.params.id),
+      prizeId: '',
+      prizeTitle: String(w.prize_title),
+      prizeValue: String(w.prize_value),
+      entrantId: '',
+      entrantName: maskWinnerName(String(w.entrant_name || 'Winner')),
+      entrantRef: String(w.entrant_ref),
+      approvalStatus: 'approved' as const,
+      selectedBy: '',
+      selectedAt: toIso(w.selected_at),
+      approvedBy: null,
+      approvedAt: toNullableIso(w.approved_at),
+      auditReceiptHash: String(w.audit_receipt_hash),
+    }));
+
+    const vouchers = vouchersRes.rows.map((v) => {
+      const rawCode = String(v.voucher_code || '');
+      const maskedCode =
+        String(v.status) === 'active' && rawCode.length > 4
+          ? `${rawCode.slice(0, 3)}-••••${rawCode.slice(-2)}`
+          : rawCode;
+      return {
+        id: String(v.id),
+        drawId: String(req.params.id),
+        voucherCode: maskedCode,
+        holderName: v.holder_name ? maskWinnerName(String(v.holder_name)) : 'Unassigned',
+        ticketCount: Number(v.ticket_count || 1),
+        status: String(v.status) as 'active' | 'redeemed' | 'void',
+        redeemedAt: toNullableIso(v.redeemed_at),
+        createdAt: toIso(v.created_at),
+      };
+    });
+
+    res.json({ draw, entrants, winners, vouchers });
+  })
+);
+
+app.get(
+  '/api/public/draws/:id/report-pdf',
+  asyncHandler(async (req, res) => {
+    const row = await queryOne<Record<string, unknown>>(
+      "SELECT * FROM draws WHERE id = $1 AND status != 'archived'",
+      [req.params.id]
+    );
+    if (!row) {
+      res.status(404).json({ error: 'Draw not found' });
+      return;
+    }
+
+    const [draw, entrantsRes] = await Promise.all([
+      buildDrawDto(row),
+      query<Record<string, unknown>>(
+        'SELECT external_ref, full_name, ticket_count, eligible FROM entrants WHERE draw_id = $1 ORDER BY created_at ASC LIMIT 200',
+        [req.params.id]
+      ),
+    ]);
+
+    const entrants = entrantsRes.rows.map((e) => ({
+      externalRef: String(e.external_ref),
+      fullName: maskWinnerName(String(e.full_name || 'Participant')),
+      ticketCount: Number(e.ticket_count || 1),
+      eligible: Boolean(e.eligible),
+    }));
+
+    const totalValue = draw.prizes.reduce((acc, p) => acc + (p.numericValue || 0) * (p.quantity || 1), 0);
+    const prizePoolDisplay =
+      totalValue > 0
+        ? `R ${totalValue.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : draw.prizes[0]?.valueDisplay || 'To be confirmed';
+
+    const rawReceiptNo = req.query.receiptNo ? String(req.query.receiptNo).trim().toUpperCase() : '';
+    const receiptNo = /^[A-Z0-9-]{4,24}$/.test(rawReceiptNo) ? rawReceiptNo : undefined;
+    const rawIssuedAt = req.query.issuedAt ? String(req.query.issuedAt).trim() : '';
+    const issuedAt = rawIssuedAt && !Number.isNaN(Date.parse(rawIssuedAt)) ? rawIssuedAt : undefined;
+
+    const pdfBuffer = await buildDrawReportPdf({
+      draw,
+      entrants,
+      prizePoolDisplay,
+      operatorEmail: 'Punter Portal',
+      receiptNo,
+      issuedAt,
+      voucherCode: req.query.voucherCode ? String(req.query.voucherCode) : undefined,
+      includePantaInfo: req.query.pantaInfo !== '0',
+      includeDrawDetails: req.query.drawDetails !== '0',
+      includeEntrantsList: req.query.entrantsList !== '0',
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="drawmaster_receipt_${draw.campaignCode}${receiptNo ? `_${receiptNo}` : ''}.pdf"`
+    );
+    res.send(pdfBuffer);
+  })
+);
+
 async function grantAccessForVerifiedEntry(params: {
   code: string;
   kind: 'voucher' | 'ticket';
@@ -1228,16 +1368,18 @@ app.post(
 
     let targetDraw: Record<string, unknown> | null = null;
     if (requestedDrawId) {
-      targetDraw = await queryOne<Record<string, unknown>>(
-        "SELECT * FROM draws WHERE id = $1 AND status != 'archived'",
-        [requestedDrawId]
-      );
+      targetDraw =
+        (await queryOne<Record<string, unknown>>(
+          "SELECT * FROM draws WHERE id = $1 AND status != 'archived'",
+          [requestedDrawId]
+        )) ?? null;
     }
     if (!targetDraw) {
-      targetDraw = await queryOne<Record<string, unknown>>(
-        'SELECT * FROM draws WHERE campaign_code = $1',
-        [code]
-      );
+      targetDraw =
+        (await queryOne<Record<string, unknown>>(
+          'SELECT * FROM draws WHERE campaign_code = $1',
+          [code]
+        )) ?? null;
     }
     if (!targetDraw) {
       const availableDraws = await query<Record<string, unknown>>(

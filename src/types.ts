@@ -78,6 +78,8 @@ export interface Draw {
   description: string;
   rules: string;
   posterUrl: string | null;
+  ticketPrice?: string | null;
+  entryPoints?: number | null;
   startDate: string;
   closeDate: string;
   drawDate: string;
